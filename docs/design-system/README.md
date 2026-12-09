@@ -33,14 +33,14 @@ Rules that keep it from turning into a fire alarm:
 
 ### Ausbaustufen (stage colours)
 
-The four stages form a heat ramp, so they are told apart by lightness as well as hue (works in greyscale and for colour-blind viewers):
+The four stages use their own warm earth tones (Espresso, Cognac, Karamell, Salbei), so they never compete with the ember/flame/amber accents used for kickers, key numbers and highlights. Changed 09.12.2026 at the team's request.
 
 | Stage | Token | Pill fill | Pill text |
 | --- | --- | --- | --- |
-| MVP | `stage-mvp` → ember | #B3301C | cream |
-| Stufe 2 | `stage-2` → flame | #E5700F | soot |
-| Stufe 3 | `stage-3` → amber | #F2A33A | soot |
-| KI-Pilot | `stage-ki` → ink | #1E1A17 | cream |
+| MVP | `stage-mvp` (Espresso) | #5E4434 | cream |
+| Stufe 2 | `stage-2` (Cognac) | #8A5A3B | cream |
+| Stufe 3 | `stage-3` (Karamell) | #AD8C62 | cream |
+| KI-Pilot | `stage-ki` (Salbei) | #7D8B6E | cream |
 
 Use them only for stage tags (R1, R2 … pills) and the roadmap. Requirement tags (R1–R8) themselves are neutral `surface-card` pills with `ink` text; only the stage label gets colour.
 

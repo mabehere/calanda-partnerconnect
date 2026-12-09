@@ -85,12 +85,12 @@ color: #ddd2c4;
 | `--flame` | #e5700f | #e5700f | Secondary accent fill: Stufe 2, bars, big numbers on soot (5.5:1). Never small text on cream (2.8:1). Text on it: ink #1E1A17. |
 | `--amber` | #f2a33a | #f2a33a | Glow: Stufe 3, highlights on soot slides (8.3:1). Never text on cream (1.9:1). Text on it: ink #1E1A17. |
 | `--glut` | #8c2414 | #8c2414 | Deep ember for rare emphasis on large shapes; cream text 7.9:1. |
-| `--stage-mvp` | #b3301c | #b3301c | MVP pill fill; text on-ember. |
-| `--stage-ki` | #1e1a17 | #f7f2eb | KI-Pilot pill fill; text surface. |
+| `--stage-mvp` | #5e4434 | #5e4434 | MVP pill fill (Espresso); text on-ember. |
+| `--stage-ki` | #7d8b6e | #7d8b6e | KI-Pilot pill fill (Salbei); text on-ember. |
 
 | ramp | step and value (light, dark) |
 | --- | --- |
-| `--stage-*` | 2 #e5700f, 3 #f2a33a |
+| `--stage-*` | 2 #8a5a3b, 3 #ad8c62 |
 
 ## Type
 

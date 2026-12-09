@@ -14,13 +14,15 @@ async function walk(p: Page, key: string) {
   return seen;
 }
 
-test('Tastatur: alle 22 Szenen und Schritte vorwärts und rückwärts', async ({page}) => {
+test('Tastatur: alle 22 Szenen, danach der Anhang, vorwärts und rückwärts', async ({page}) => {
   const errors: string[] = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.goto('/#scene-1');
   const forward = await walk(page, 'ArrowRight');
-  expect(await hash(page)).toBe('#scene-22/3');
+  expect(await hash(page)).toBe('#backup-9');
   for (let n = 1; n <= 22; n++) expect(forward.some(h => h === `#scene-${n}` || h.startsWith(`#scene-${n}/`))).toBe(true);
+  // Nach der letzten Hauptszene geht «Weiter» direkt in den Anhang.
+  expect(forward[forward.indexOf('#scene-22/3') + 1]).toBe('#backup-1');
   const back = await walk(page, 'ArrowLeft');
   expect(await hash(page)).toBe('#scene-1');
   expect(back.length).toBe(forward.length);
@@ -42,9 +44,9 @@ test('Tasten Home, End, PageDown, Space; Reload behält den Schritt', async ({pa
 });
 
 test('Klicks in der Szene navigieren nie; Esc verlässt Eingaben und schliesst Schubladen', async ({page}) => {
-  await page.goto('/#scene-3');
-  await page.getByRole('radio', {name: 'Stufe 3'}).click();
-  expect(await hash(page)).toBe('#scene-3');
+  await page.goto('/#scene-16');
+  await page.getByRole('radio', {name: 'Mit KI (Pilot)'}).click();
+  expect(await hash(page)).toBe('#scene-16');
   await page.goto('/#scene-18/2');
   const range = page.locator('.calc input[type=range]');
   await range.focus();

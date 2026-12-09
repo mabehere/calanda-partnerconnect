@@ -34,6 +34,8 @@ export function toHash(p: Pos): string {
 export function next(p: Pos): Pos {
   if (p.step < sceneAt(p).steps.length - 1) return {...p, step: p.step + 1};
   if (p.index < listOf(p.kind).length - 1) return {kind: p.kind, index: p.index + 1, step: 0};
+  // Nach der letzten Hauptszene geht es direkt in den Anhang (Quellen & Backup).
+  if (p.kind === 'main') return first('backup');
   return p;
 }
 
@@ -43,6 +45,8 @@ export function prev(p: Pos): Pos {
     const index = p.index - 1;
     return {kind: p.kind, index, step: listOf(p.kind)[index].steps.length - 1};
   }
+  // Von der ersten Backup-Szene zurück auf die letzte Hauptszene.
+  if (p.kind === 'backup') return last('main');
   return p;
 }
 

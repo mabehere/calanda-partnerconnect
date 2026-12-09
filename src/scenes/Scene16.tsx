@@ -6,7 +6,7 @@ import type {SceneProps} from './index';
 
 type Mode = 'off' | 'on';
 
-// Schritte: 0 Beispiel ohne KI · 1 mit KI · 2 drei Pilotziele · 3 Daten/Kontrolle/Nutzen/Grenzen · 4 Empfehlung
+// Schritte: 0 Beispiel ohne KI · 1 mit KI und Daten/Kontrolle/Nutzen/Grenzen · 2 Pilot mit drei Zielen · 3 Empfehlung
 export default function Scene16({step}: SceneProps) {
   const b = s16.body;
   const [mode, setMode] = useStepped<Mode>(step >= 1 ? 'on' : 'off', step);
@@ -27,11 +27,11 @@ export default function Scene16({step}: SceneProps) {
           </div>
         </Reveal>
       </div>
-      <Reveal show={step >= 3} className="s16-cards stagger">
+      <Reveal show={step >= 1} className="s16-cards stagger">
         {b.cards.map(c => <InfoCard key={c.title} title={c.title} lines={c.lines} dense/>)}
       </Reveal>
       <div className="bottom-row">
-        <Reveal show={step >= 4} className="s16-rec"><StatementBox statement={b.recommendation}/></Reveal>
+        <Reveal show={step >= 3} className="s16-rec"><StatementBox statement={b.recommendation}/></Reveal>
         <div className="s11-right">
           <CaptionArea scene={s16}/>
           <Drawer data={b.drawer}/>

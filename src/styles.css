@@ -228,9 +228,9 @@ a { color: inherit; }
   white-space: nowrap;
 }
 .stage-pill[data-stage="mvp"] { background: var(--stage-mvp); color: var(--on-ember); }
-.stage-pill[data-stage="s2"] { background: var(--stage-2); color: var(--soot); }
-.stage-pill[data-stage="s3"] { background: var(--stage-3); color: var(--soot); }
-.stage-pill[data-stage="ki"] { background: var(--stage-ki); color: var(--surface); }
+.stage-pill[data-stage="s2"] { background: var(--stage-2); color: var(--on-ember); }
+.stage-pill[data-stage="s3"] { background: var(--stage-3); color: var(--on-ember); }
+.stage-pill[data-stage="ki"] { background: var(--stage-ki); color: var(--on-ember); }
 .req-tag {
   display: inline-flex; align-items: center;
   height: 22px; padding: 0 8px;
@@ -356,7 +356,6 @@ a { color: inherit; }
 .s01-team { margin-top: auto; width: 496px; border-top: 1px solid var(--line); padding-top: 16px; }
 .s01-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 12px; margin-top: 12px; }
 .s01-grid li { display: flex; align-items: flex-start; gap: 8px; }
-.s01-grid .step-circle { width: 24px; height: 24px; background: var(--surface-card); color: var(--amber); font: var(--text-kicker); }
 .s01-name, .s01-role { display: block; }
 .s01-role { color: var(--ink-muted); }
 
@@ -366,7 +365,7 @@ a { color: inherit; }
 .s02-facts .card-title { margin-bottom: 12px; }
 .s02-kpi { display: flex; }
 .s02-kpi > .kpi-tile { flex: 1; }
-.s02-statement { margin-top: var(--space-m); }
+.s02-statement { margin-top: 56px; }
 
 /* 6 · Partnergewinnung Ablauf */
 .s06-flow { margin-top: 38px; }
@@ -429,8 +428,8 @@ a { color: inherit; }
 .accent { color: var(--accent-text); }
 
 /* 3 · Systembild */
-.s03-bar { display: flex; align-items: center; gap: 12px; margin-top: 20px; }
-.s03-chain { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-m); margin-top: 16px; }
+.s03-main { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-bottom: 24px; }
+.s03-chain { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-m); }
 .s03-cell { position: relative; display: flex; }
 .s03-node { flex: 1; display: flex; flex-direction: column; gap: 6px; padding: var(--space-s); border-radius: var(--radius-m); transition: background-color var(--dur), opacity var(--dur); }
 .s03-node.is-live { background: var(--surface-card); }
@@ -449,7 +448,8 @@ a { color: inherit; }
 /* 4 · Marcos Weg */
 .s04-row { margin-top: 24px; align-items: stretch; }
 .s04-persona { width: 277px; flex: none; display: flex; flex-direction: column; gap: 12px; }
-.s04-who { display: flex; align-items: center; gap: 12px; }
+.s04-who { display: flex; align-items: center; gap: 14px; }
+.s04-avatar { width: 84px; height: 84px; flex: none; border-radius: var(--radius-full); display: block; }
 .s04-team { margin-top: auto; }
 .s04-moments { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); }
 .s04-moments .step-item { padding: 0 4px; }
@@ -464,7 +464,9 @@ a { color: inherit; }
 .s05-head { display: flex; gap: var(--space-s); align-items: flex-start; }
 .s05-value { color: var(--ink); flex: none; min-width: 96px; white-space: nowrap; }
 .s05-source { margin-top: auto; }
-.s05-targets { margin-top: 20px; display: flex; flex-direction: column; gap: var(--space-xs); }
+.s05-targets { margin-top: 14px; display: flex; flex-direction: column; gap: var(--space-xs); }
+.s05-goal { display: flex; flex-direction: column; gap: 6px; padding: 14px var(--space-s); }
+.s05-goal .psg-value { margin-top: 2px; }
 
 /* Problem · Lösung · Ziel */
 .psg { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-m); margin-top: 32px; }
@@ -772,8 +774,9 @@ a { color: inherit; }
 
 /* Szene 3: Stufe wechseln lässt den Datenfluss von links nach rechts laufen. */
 .s03-line, .s03-module { transition: color var(--dur), background-color var(--dur), border-color var(--dur); }
-.s03-arrow path { stroke-dasharray: 42; animation: trace var(--flow) var(--ease) backwards; animation-delay: calc(var(--i) * var(--beat)); }
+.s03-arrow path { stroke-dasharray: 64; animation: trace-long var(--flow) var(--ease) backwards; animation-delay: calc(var(--i) * var(--beat)); }
 @keyframes trace { from { stroke-dashoffset: 42; } }
+@keyframes trace-long { from { stroke-dashoffset: 64; } }
 
 /* Szene 18: zuerst «heute», dann das Ziel. */
 .s18-after { display: inline-block; animation: enter-right 380ms var(--ease) backwards; animation-delay: calc(280ms + var(--i, 0) * var(--beat)); }
