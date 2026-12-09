@@ -1,4 +1,6 @@
-import {s05} from '../content/scenes.de';
+import {s05, type Kpi} from '../content/scenes.de';
+import {Comparison} from '../components/Comparison';
+import {Rich} from '../components/Rich';
 import {CaptionArea, KickerTitle, KpiTile, Reveal, SourceLine} from '../components/ui';
 import type {SceneProps} from './index';
 
@@ -20,6 +22,19 @@ function Evidence({data: r}: {data: Ref}) {
   );
 }
 
+/** Ziel-Kachel im Stil von Szene 10 und 13: dunkel, Label «Ziel», Zahl, Balken heute/Ziel, kurzer Text. */
+function GoalTile({kpi}: {kpi: Kpi}) {
+  const [before, after] = kpi.value.split('→').map(v => v.trim());
+  return (
+    <div className="card psg-goal s05-goal" data-theme="dark">
+      <p className="kicker kt-kicker">Ziel</p>
+      <p className="kpi psg-value"><Rich text={kpi.value}/></p>
+      {after && <Comparison before={before} after={after}/>}
+      <p className="body">{kpi.label}</p>
+    </div>
+  );
+}
+
 // Schritte: 0 Evidenz (HBR) · 1 Praxisbeispiel (Anbieterbericht) · 2 unsere Ziele
 export default function Scene05({step}: SceneProps) {
   const b = s05.body;
@@ -33,7 +48,7 @@ export default function Scene05({step}: SceneProps) {
       <Reveal show={step >= 2} className="s05-targets">
         <p className="kicker kt-kicker">{b.targetsLabel}</p>
         <div className="row stagger">
-          {b.targets.map(t => <div key={t.value} className="grow"><KpiTile kpi={t} compact run={step >= 2}/></div>)}
+          {b.targets.map(t => <div key={t.value} className="grow">{t.key ? <GoalTile kpi={t}/> : <KpiTile kpi={t} compact run={step >= 2}/>}</div>)}
         </div>
       </Reveal>
       <CaptionArea scene={s05}><p className="caption muted">{b.caption}</p></CaptionArea>

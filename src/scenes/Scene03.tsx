@@ -1,25 +1,18 @@
 import {s03, type Stage} from '../content/scenes.de';
-import {CaptionArea, KickerTitle, Reveal, Segmented, StagePill, StepCircle, useStepped} from '../components/ui';
+import {CaptionArea, KickerTitle, Reveal, StagePill, StepCircle} from '../components/ui';
 import type {SceneProps} from './index';
 
-const VIEWS: {id: Stage; label: string}[] = [
-  {id: 'MVP', label: 'MVP'}, {id: 'Stufe 2', label: 'Stufe 2'}, {id: 'Stufe 3', label: 'Stufe 3'}, {id: 'KI-Pilot', label: 'KI-Pilot'},
-];
-
-// Schritte: 0 Systembild (Ansicht MVP) · 1 drei Grundsätze. Andere Stufen per Klick.
+// Schritte: 0 Systembild (Ansicht MVP) · 1 drei Grundsätze.
 export default function Scene03({step}: SceneProps) {
   const b = s03.body;
-  const [view, setView] = useStepped<Stage>(b.defaultView, step);
+  const view: Stage = b.defaultView;
   const live = new Set(b.stageViews[view]);
   // Eine Zeile ist live, wenn ihr Knoten live ist oder genau diese Stufe des Knotens (z. B. «int:Stufe 3»).
   const lineLive = (node: string, stage?: Stage) => live.has(node) || live.has(`${node}:${stage}`);
   return (
     <div className="scene-pad">
       <KickerTitle kicker={s03.kicker} title={s03.title} pills={s03.pills}/>
-      <div className="s03-bar">
-        <span className="caption muted">Ansicht</span>
-        <Segmented label="Ausbaustufe anzeigen" options={VIEWS} value={view} onChange={setView}/>
-      </div>
+      <div className="s03-main">
       <div className="s03-chain">
         {b.nodes.map((n, i) => {
           const on = live.has(n.id) || [...live].some(k => k.startsWith(`${n.id}:`));
@@ -34,8 +27,9 @@ export default function Scene03({step}: SceneProps) {
                 ))}
               </div>
               {i < b.nodes.length - 1 && (
-                <svg key={view} className="s03-arrow" width="24" height="16" aria-hidden style={{'--i': i} as React.CSSProperties}>
-                  <path d="M0 8H22 M16 2L22 8L16 14" fill="none" stroke="currentColor" strokeWidth="1.5"/>
+                <svg className="s03-arrow" width="24" height="16" aria-hidden style={{'--i': i} as React.CSSProperties}>
+                  {/* Website → CRM nur in eine Richtung; CRM ↔ ERP-Anbindung ↔ ERP in beide Richtungen. */}
+                  <path d={i === 0 ? 'M0 8H22 M16 2L22 8L16 14' : 'M2 8H22 M16 2L22 8L16 14 M8 2L2 8L8 14'} fill="none" stroke="currentColor" strokeWidth="1.5"/>
                 </svg>
               )}
             </div>
@@ -58,7 +52,8 @@ export default function Scene03({step}: SceneProps) {
           </div>
         ))}
       </Reveal>
-      <CaptionArea scene={s03}><p className="caption muted">{b.caption}</p></CaptionArea>
+      </div>
+      <CaptionArea scene={s03}>{b.caption.split('\n').map(l => <p key={l} className="caption muted">{l}</p>)}</CaptionArea>
     </div>
   );
 }

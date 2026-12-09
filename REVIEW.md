@@ -180,3 +180,22 @@ Diese Punkte habe ich in der Nacht entschieden, weil niemand zum Fragen da war. 
 - ☐ **Animationen ohne neue Pakete:** Beim Szenenwechsel kommen die Blöcke nacheinander herein; Karten-Gruppen erscheinen einzeln; Verbindungslinien in Schrittfolgen zeichnen sich; Szene 3 lässt beim Stufenwechsel die Pfeile von links nach rechts laufen; Szene 18 zeigt zuerst «heute», dann das Ziel; geänderte Werte im Rechner leuchten kurz auf; Szene 22 hat eine leicht flackernde Glut im Ofen. Alles aus bei «Motion aus», bei prefers-reduced-motion und im PDF. Keine 3D-Animationen (Wunsch des Teams).
 - ☐ **B9 «So haben wir gearbeitet» (Anhang C):** neu, nicht im Deck, Titel und Text sind ein Vorschlag. Inhalt: Ablauf in fünf Schritten, was die KI gemacht hat, was das Team verantwortet, was automatisch geprüft wird, Grundsatz mit Verweis auf Szene 16. Bitte prüfen, ob der Ablauf so stimmt (v. a. Schritte 1–3 und wer was gemacht hat). B4 verlinkt jetzt im KI-Absatz auf B9.
 - ☐ **PDF:** jetzt 36 Seiten (B9 am Schluss).
+
+## 14. Änderungsrunde 09./10.12.2026 (Vivienne, umgesetzt mit Claude)
+
+| ☐ | Szene | Änderung |
+|---|---|---|
+| ☐ | alle | Stufen-Pills neu in Erdtönen, weisse Schrift: MVP #5E4434 (Espresso), Stufe 2 #8A5A3B (Cognac), Stufe 3 #AD8C62 (Karamell), KI-Pilot #7D8B6E (Salbei). **Achtung:** `npm run qa` meldet für Stufe 3 (2,8:1) und KI-Pilot (3,3:1) zu wenig Kontrast (Ziel 4,5:1). Bewusst so entschieden; bei Bedarf Schrift dunkel oder Farbe dunkler. |
+| ☐ | 1 | Initialen-Kreise vor den Teamnamen entfernt |
+| ☐ | 2 | «4 AT» gleich gross und schwarz wie «96 h» und «35 %»; Zielkonflikt etwas tiefer |
+| ☐ | 3 | Umschalter «Ansicht» entfernt (immer MVP-Sicht); Kästen tiefer zur Mitte; Pfeile CRM ↔ ERP-Anbindung ↔ ERP beidseitig; Fusszeile auf zwei Zeilen |
+| ☐ | 4 | R-Tags entfernt; Illustration von Marco statt «MB» (`public/media/marco-avatar.png`) |
+| ☐ | 5 | «Unsere Zielsetzung für Caleira» → «Unser Ziel»; 4 → 1 als dunkle Ziel-Kachel wie Szene 10/13, «1 AT» als Annahme mit Verweis auf B5 |
+| ☐ | 8 | Titel «Acht Wochen vor der Heizsaison meldet sich Caleira» |
+| ☐ | 10 | «38 h» als Annahme (B6); Schublade: Zeile «Verbleibend: 96 h – 58 h ≈ 38 h pro Monat» |
+| ☐ | 13 | Lösung gekürzt: «Pflichtformular auf der Website. Bei Mail per Link zum vorausgefüllten Formular.» |
+| ☐ | 16 | Neue Reihenfolge: Mit KI + Daten/Kontrolle/Nutzen/Grenzen → Pilot mit 100 Fällen → Empfehlung (4 statt 5 Schritte) |
+| ☐ | 19 | R-Verweise in der Timeline und in den Karten Stufe 2, Stufe 3, KI-Pilot entfernt (Pills oben rechts bleiben) |
+| ☐ | 22 | R-Tags neben der MVP-Pill entfernt |
+| ☐ | B6 | Herleitung 38 h ergänzt; Gegenrechnung Portal: Kapazitätswert vs. echte Lizenzkosten offengelegt |
+| ☐ | Navigation | Nach der letzten Szene führt «Weiter» direkt in den Anhang (B1); «Quellen & Backup» bleibt |

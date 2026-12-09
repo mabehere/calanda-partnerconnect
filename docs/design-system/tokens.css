@@ -11,10 +11,10 @@
   --amber: #f2a33a; /* Glow: Stufe 3, highlights on soot slides (8.3:1). Never text on cream (1.9:1). Text on it: ink #1E1A17. */
   --glut: #8c2414; /* Deep ember for rare emphasis on large shapes; cream text 7.9:1. */
   --on-ember: #f7f2eb; /* Text on ember or glut fills (5.6:1 / 7.9:1). */
-  --stage-mvp: var(--ember); /* MVP pill fill; text on-ember. */
-  --stage-2: var(--flame); /* Stufe 2 pill fill; text #1E1A17. */
-  --stage-3: var(--amber); /* Stufe 3 pill fill; text #1E1A17. */
-  --stage-ki: var(--ink); /* KI-Pilot pill fill; text surface. */
+  --stage-mvp: #5e4434; /* MVP pill fill (Espresso); text on-ember. */
+  --stage-2: #8a5a3b; /* Stufe 2 pill fill (Cognac); text on-ember. */
+  --stage-3: #ad8c62; /* Stufe 3 pill fill (Karamell); text on-ember. */
+  --stage-ki: #7d8b6e; /* KI-Pilot pill fill (Salbei); text on-ember. */
 }
 [data-theme="dark"] {
   --surface: #1e1a17;
@@ -28,10 +28,10 @@
   --amber: #f2a33a;
   --glut: #8c2414;
   --on-ember: #f7f2eb;
-  --stage-mvp: var(--ember);
-  --stage-2: var(--flame);
-  --stage-3: var(--amber);
-  --stage-ki: var(--ink);
+  --stage-mvp: #5e4434;
+  --stage-2: #8a5a3b;
+  --stage-3: #ad8c62;
+  --stage-ki: #7d8b6e;
 }
 :root {
   --space-xs: 8px; /* Label to text inside a card; kicker to title. */

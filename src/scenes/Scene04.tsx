@@ -15,7 +15,7 @@ export default function Scene04({step}: SceneProps) {
       <div className="row s04-row">
         <div className="card s04-persona">
           <div className="s04-who">
-            <StepCircle soot>{b.persona.initials}</StepCircle>
+            <img className="s04-avatar" src={b.persona.image.src} alt={b.persona.image.alt}/>
             <div><p className="card-title">{b.persona.name}</p><p className="caption muted">{b.persona.role}</p></div>
           </div>
           <ul className="bullets">{b.persona.facts.map(f => <li key={f} className="body">{f}</li>)}</ul>

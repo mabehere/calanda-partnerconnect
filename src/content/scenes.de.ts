@@ -178,7 +178,7 @@ export const s02 = scene({
       'Website nur einsprachig',
     ],
     kpis: [
-      { value: '4 AT', label: 'bis zur ersten persönlichen Antwort', detail: '80 Anfragen, 20 qualifiziert, nach 90 Tagen nur 4 neue Partner', key: true },
+      { value: '4 AT', label: 'bis zur ersten persönlichen Antwort', detail: '80 Anfragen, 20 qualifiziert, nach 90 Tagen nur 4 neue Partner' },
       { value: '96 h', label: 'pro Monat manuelle ERP-Erfassung', detail: '480 von 1’200 Bestellungen, je 12 Minuten' },
       { value: '35 %', label: 'der Servicefälle unvollständig', detail: 'Klärung dauert im Median 6 Arbeitstage' },
     ] as Kpi[],
@@ -234,7 +234,7 @@ export const s03 = scene({
       { text: 'Kein Servicefall ohne Zuständigkeit und Rückmeldung', stage: 'MVP', label: 'Im MVP' },
       { text: 'Jede Bestellung kommt genau einmal im ERP an', stage: 'Stufe 3', label: 'Ab Stufe 3' },
     ] as { text: string; stage: Stage; label: string }[],
-    caption: 'MVP (erste Ausbaustufe): Sales Cloud und Service Cloud mit lesender ERP-Anbindung. Später: Website und Marketing (Stufe 2), Bestellportal (Stufe 3), KI nach erfolgreichem Pilot.',
+    caption: 'MVP (erste Ausbaustufe): Sales Cloud und Service Cloud mit lesender ERP-Anbindung.\nSpäter: Website und Marketing (Stufe 2), Bestellportal (Stufe 3), KI nach erfolgreichem Pilot.',
     noteSources: ['Systemrollen und Ausbaustufen: bereitgestellte Originalpräsentation, Folien 3, 16 und 18.'],
   },
 });
@@ -261,6 +261,8 @@ export const s04 = scene({
   body: {
     persona: {
       initials: 'MB',
+      /** Illustration statt Initialen (rund freigestellt). */
+      image: { src: '/media/marco-avatar.png', alt: 'Illustration von Marco Bianchi, Ofenbauer' },
       name: 'Marco Bianchi',
       role: 'Ofenbauer, Locarno',
       facts: [
@@ -270,10 +272,10 @@ export const s04 = scene({
       ],
     },
     moments: [
-      { no: 1, month: 'März', title: 'Partner werden', pills: [{ stage: 'MVP', reqs: ['R2', 'R1'] }, { stage: 'Stufe 2', reqs: ['R6'] }], href: '#scene-5' },
-      { no: 2, month: 'August', title: 'Heizsaison-Mail', pills: [{ stage: 'Stufe 2', reqs: ['R3'] }], href: '#scene-8' },
-      { no: 3, month: 'August', title: 'Bestellung im Portal', pills: [{ stage: 'Stufe 3', reqs: ['R4'] }], href: '#scene-10' },
-      { no: 4, month: 'Oktober', title: 'Servicefall mit KI', pills: [{ stage: 'MVP', reqs: ['R5'] }, { stage: 'KI-Pilot', reqs: ['R8'] }], href: '#scene-13' },
+      { no: 1, month: 'März', title: 'Partner werden', pills: [{ stage: 'MVP', reqs: [] }, { stage: 'Stufe 2', reqs: [] }], href: '#scene-5' },
+      { no: 2, month: 'August', title: 'Heizsaison-Mail', pills: [{ stage: 'Stufe 2', reqs: [] }], href: '#scene-8' },
+      { no: 3, month: 'August', title: 'Bestellung im Portal', pills: [{ stage: 'Stufe 3', reqs: [] }], href: '#scene-10' },
+      { no: 4, month: 'Oktober', title: 'Servicefall mit KI', pills: [{ stage: 'MVP', reqs: [] }, { stage: 'KI-Pilot', reqs: [] }], href: '#scene-13' },
     ] as { no: number; month: string; title: string; pills: StagePillGroup[]; href: string }[],
     team: 'Partnerbetreuung: Giulia Rossi, Stellvertretung Luca Ferrari · Service: Sofia Keller, Eskalation an David Meier',
     drawer: {
@@ -297,7 +299,7 @@ export const s05 = scene({
   title: 'Schnelle Antworten stärken Ihre Partnergewinnung', titleStatus: 'deck',
   pills: [{ stage: 'MVP', reqs: ['R1', 'R2', 'R7'] }, { stage: 'Stufe 2', reqs: ['R6'] }],
   timing: { seconds: 45, estimated: false }, speaker: 'Maik',
-  steps: ['Wissenschaftliche Evidenz', 'Praxisbeispiel aus der Branche', 'Unsere Zielsetzung'],
+  steps: ['Wissenschaftliche Evidenz', 'Praxisbeispiel aus der Branche', 'Unser Ziel'],
   notes: {
     kernaussage: 'Schnelle Antworten stärken Ihre Partnergewinnung.', kernaussageDerived: true,
     script: 'Für Sie zählt nicht nur die Qualität Ihrer Öfen, sondern auch, wie schnell und verlässlich Sie auf neue Fachpartner reagieren. Die HBR-Studie zeigt die Relevanz zeitnaher Kontaktversuche für die Lead-Qualifizierung; damit ist ein substanzielles Gespräch gemeint, nicht ein gewonnener Partner. Ein externer Anbieterbericht aus der Heizungs- und Klimabranche nennt 30 % mehr gewonnene Verkaufschancen nach CRM- und Angebotsoptimierung inklusive CPQ. Keine isolierte Kausalwirkung und keine eigene Referenz. Für Caleira setzen wir das Ziel, die persönliche Antwortzeit von vier auf einen Arbeitstag im Median zu senken und die Partner-Conversion innert 90 Tagen von 20 auf 30 % zu erhöhen (vier auf sechs von 20 qualifizierten Anfragen). Das sind im Pilot zu validierende Ziele.',
@@ -315,9 +317,10 @@ export const s05 = scene({
       text: 'Mehr gewonnene Verkaufsabschlüsse nach CRM- und Angebotsoptimierung bei einem US-Hersteller von Heizungs- und Klimaanlagen.',
       source: ['Iflexion, Salesforce Manufacturing CRM, o. D.', 'Externer Anbieterbericht; keine eigene Kundenreferenz.'],
     },
-    targetsLabel: 'Unsere Zielsetzung für Caleira',
+    targetsLabel: 'Unser Ziel',
     targets: [
-      { value: '4 → 1 Arbeitstag', label: 'Persönliche Antwortzeit (Median)', key: true },
+      /** key = dunkle Ziel-Kachel mit Balken, wie das Ziel in Szene 10 und 13. */
+      { value: '4 AT → {A:1 AT|#backup-5}', label: 'Persönliche Antwortzeit (Median) verkürzen.', key: true },
       { value: '20 % → 30 %', label: 'Partner-Conversion innert 90 Tagen (4 → 6 von 20)' },
     ] as Kpi[],
     caption: 'Basis: Case. Eigene Zielwerte, im Pilot zu validieren; externe Referenzen sind keine Ergebnisgarantie.',
@@ -398,7 +401,7 @@ export const s07 = scene({
 export const s08 = scene({
   id: 'scene-8', label: '08', chapter: 'c3', theme: 'light', sourceSlides: [9],
   kicker: 'Zwischen Journey 1 und 2 · Marketing',
-  title: 'Acht Wochen vor der Heizsaison melden wir uns', titleStatus: 'proposal',
+  title: 'Acht Wochen vor der Heizsaison meldet sich Caleira', titleStatus: 'proposal',
   pills: [{ stage: 'Stufe 2', reqs: ['R3'] }],
   timing: { seconds: 60, estimated: true }, speaker: 'Anya',
   steps: ['Sechs Regeln der Heizsaison-Mail'],
@@ -465,12 +468,13 @@ export const s10 = scene({
   body: {
     problem: { title: 'Problem', lines: ['Caleira-Mitarbeitende investieren 96 h pro Monat in manuelle ERP-Erfassungen. Diese Zeit können sie nicht in wertschöpfende Aktivitäten investieren.'] } as Card,
     solution: { title: 'Lösung', lines: ['Salesforce-getriebenes Partnerportal, in dem Kunden ihre Bestellungen selbständig erfassen und nachverfolgen können.'] } as Card,
-    goal: { title: 'Ziel', value: '96 h → 38 h', label: 'Zeitaufwand für Bestellungen minimieren.' },
+    goal: { title: 'Ziel', value: '96 h → {A:38 h|#backup-6}', label: 'Zeitaufwand für Bestellungen minimieren.' },
     caption: 'Basis: Case. Ziel: eigene Annahme, Herleitung im Anhang.',
     drawer: {
       title: 'Methodik & Annahmen',
       items: [
         '480 manuelle Bestellungen × 60 % übers Portal = 288 × 12 Min. = 57,6 h ≈ 58 h pro Monat',
+        'Verbleibend: 96 h – 58 h ≈ 38 h pro Monat',
         'Annahme: Portalbestellungen ohne Handarbeit',
         'Kapazitätswert, keine Kosteneinsparung',
       ],
@@ -561,7 +565,7 @@ export const s13 = scene({
   sourceLines: [],
   body: {
     problem: { title: 'Problem', lines: ['35 % der Fälle kommen unvollständig an. Bis alles geklärt ist: Median 6 Arbeitstage.'] } as Card,
-    solution: { title: 'Lösung', lines: ['Pflichtformular auf der Website und per Link: Ohne Bestellung und Fotos geht kein Fall raus. Kommt trotzdem eine Mail, geht sofort ein vorausgefülltes Formular zurück. Der Partner ergänzt nur, was fehlt.'] } as Card,
+    solution: { title: 'Lösung', lines: ['Pflichtformular auf der Website. Bei Mail per Link zum vorausgefüllten Formular.'] } as Card,
     goal: { title: 'Ziel', value: '35 % → {A:17 %|#backup-7}', label: 'unvollständige Fälle bei Eingang (KPI) + schnellere Bearbeitung' },
     caption: 'Basis: Case. Ziel: eigene Annahme, Herleitung im Anhang.',
     drawer: {
@@ -651,7 +655,7 @@ export const s16 = scene({
   title: 'KI nur, wenn der Pilot überzeugt', titleStatus: 'deck',
   pills: [{ stage: 'KI-Pilot', reqs: ['R8'], label: 'KI-Pilot nach MVP' }],
   timing: { seconds: 105, estimated: true }, speaker: 'Vivienne',
-  steps: ['Beispiel · ohne KI', 'Mit KI (Pilot)', 'Drei Pilotziele', 'Daten, Kontrolle, Nutzen, Grenzen', 'Empfehlung'],
+  steps: ['Beispiel · ohne KI', 'Mit KI (Pilot) · Daten, Kontrolle, Nutzen, Grenzen', 'Drei Pilotziele', 'Empfehlung'],
   notes: {
     kernaussage: 'KI nur, wenn der Pilot überzeugt.', kernaussageDerived: true,
     script: '',
@@ -774,13 +778,13 @@ export const s19 = scene({
       { no: 1, label: 'Monat 1 · Januar', text: 'Prozesse und KPI-Ziele festgelegt',
         gate: 'Prozesse, Zielwerte und Schwellen unterschrieben, ERP-Testzugang vorhanden',
         criterion: 'Soll-Prozesse Lead und Service, KPI-Zielwerte und Schwellen (Dubletten, Pilot) unterschrieben, ERP-Testzugang vorhanden', role: 'Sponsor' },
-      { no: 2, label: 'Monat 2 · Februar', text: 'ERP-Schnittstelle getestet (R7)',
+      { no: 2, label: 'Monat 2 · Februar', text: 'ERP-Schnittstelle getestet',
         gate: '150 Partner mit Aufträgen gelesen, 0 Abweichungen in 30 Stichproben',
         criterion: 'Alle 150 Partner mit Aufträgen und Öfen aus dem ERP gelesen, 30 Stichproben ohne Abweichung zum ERP, Ausfalltest (Retry, Fehlerliste) bestanden. Besteht M2 nicht: Export als Übergangslösung ([Risiko 1](#scene-21)).', role: 'IT / Data Owner' },
-      { no: 3, label: 'Monat 3 · März', text: 'Partnerübersicht und Lead-Prozess (R1, R2)',
+      { no: 3, label: 'Monat 3 · März', text: 'Partnerübersicht und Lead-Prozess',
         gate: '10 Testanfragen aus allen Kanälen zugewiesen, Vertretung greift',
         criterion: '10 Testanfragen aus Website, Messe, Aussendienst und Kampagne mit Dublettenprüfung, Zuweisung und Frist; bei Abwesenheit übernimmt die Stellvertretung', role: 'Process Owner Vertrieb' },
-      { no: 4, label: 'Monat 4 · April', text: 'Service-Prozess (R5)',
+      { no: 4, label: 'Monat 4 · April', text: 'Service-Prozess',
         gate: '20 Testfälle inkl. Eskalation, jeder mit Zuständigkeit und Rückmeldung',
         criterion: '20 Testfälle per Formular und Mail, inkl. Eskalation, jeder mit Bestellbezug, Zuständigkeit und Rückmeldung an den Partner', role: 'Process Owner Service' },
       { no: 5, label: 'Monat 5 · Mai', text: 'Pilot: 8 Mitarbeitende, 10 Partner',
@@ -795,19 +799,19 @@ export const s19 = scene({
     afterTitle: 'Danach · je eigener Entscheid des Sponsors',
     after: [
       { stage: 'Stufe 2', lines: [
-        'R6 Website mehrsprachig, R3 Marketing-Journey vor der Heizsaison 2027',
+        'Website mehrsprachig, Marketing-Journey vor der Heizsaison 2027',
         'Kosten: {A:rund CHF 60’000 einmalig + CHF 600/Monat|#backup-8}',
         'Freigabe: MVP abgenommen, Sprache und Opt-in aller aktiven Partner im CRM erfasst',
       ] },
       { stage: 'Stufe 3', lines: [
-        'R4 Partnerportal mit Bestellung ab 2028, braucht schreibende ERP-Schnittstelle',
+        'Partnerportal mit Bestellung ab 2028, braucht schreibende ERP-Schnittstelle',
         'Nutzen: {A:96 h → 38 h manuelle Erfassung/Monat|#backup-6}',
         'Kosten: {A:rund CHF 143’000 einmalig + CHF 4’950/Monat, davon CHF 3’750 Portal-Lizenzen|#backup-8}',
         'Freigabe: Ende 2027, eigener Business Case mit mind. 65 % Portalnutzung (Zusagen der Partner)',
       ] },
       { stage: 'KI-Pilot', lines: [
-        'R8 KI-Assistent im Service',
-        'Start: mind. 400 abgeschlossene Fälle aus R5 mit Dringlichkeit. Einsatz: alle drei Pilotziele erreicht',
+        'KI-Assistent im Service',
+        'Start: mind. 400 abgeschlossene Servicefälle mit Dringlichkeit. Einsatz: alle drei Pilotziele erreicht',
       ] },
     ] as { stage: Stage; lines: string[] }[],
     link: { label: 'Kosten von Stufe 2 und 3 (B8)', href: '#backup-8' },
@@ -904,7 +908,7 @@ export const s22 = scene({
   id: 'scene-22', label: '22', chapter: 'c5', theme: 'dark', sourceSlides: [24],
   kicker: 'Unsere Empfehlung',
   title: 'Eine verlässliche Beziehung', titleStatus: 'deck',
-  pills: [{ stage: 'MVP', reqs: ['R1', 'R2', 'R5', 'R7'] }],
+  pills: [{ stage: 'MVP', reqs: [] }],
   timing: { seconds: 105, estimated: true }, speaker: 'Josh',
   steps: ['Empfehlung', 'Was wir heute von Ihnen brauchen', 'Schlusssatz'],
   notes: {
@@ -1108,6 +1112,7 @@ export const b6 = scene({
         'Ziel: 16 %, ab Stufe 3 mit Partnerportal (nicht im MVP)',
         'Annahme: 60 % der heute manuellen Bestellungen laufen künftig übers Portal (gleiche Annahme wie Journey 3)',
         'Rechnung: 40 % × (1 − 0,6) = 16 % (192 statt 480 Bestellungen)',
+        'Verbleibender Aufwand: 192 × 12 Min. = 2’304 Min. ≈ 38 h pro Monat (statt 96 h)',
         'Sensitivität: 30 % Portalnutzung → 28 %, 90 % → 4 %',
       ] },
       { title: 'Nutzenrechnung · Quelle: eigene Annahme', lines: [
@@ -1118,7 +1123,7 @@ export const b6 = scene({
       ] },
       { title: 'Gegenrechnung Portal · Quelle: eigene Annahme', lines: [
         'Portal-Lizenzen rund CHF 3’750 pro Monat für 150 Partner (Offerte ausstehend)',
-        'Rechnung: CHF 3’750 ÷ CHF 60 = 62,5 h ≈ 313 von 480 Bestellungen. Erst ab rund 65 % Portalnutzung deckt die frei werdende Zeit die Lizenzen',
+        'Rechnung: CHF 3’750 ÷ CHF 60 = 62,5 h ≈ 313 von 480 Bestellungen. Erst ab rund 65 % Portalnutzung deckt die frei werdende Zeit die Lizenzen, sofern die frei werdende Zeit wertschöpfend genutzt wird. Die Lizenzen sind echte Kosten, die Zeit ist nur ein Kapazitätswert',
         'Entscheid: Das Portal bekommt vor Stufe 3 einen eigenen Business Case',
       ] },
     ] as Card[],
