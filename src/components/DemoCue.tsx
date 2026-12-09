@@ -1,5 +1,6 @@
 import {ExternalLink} from 'lucide-react';
 import {PROTOTYPE_URL, type DemoCue as DemoData, type SceneBase} from '../content/scenes.de';
+import {DemoDrawing} from './DemoDrawing';
 import {KickerTitle} from './ui';
 
 const hasPrototype = __HAS_PROTOTYPE__ && !PROTOTYPE_URL.startsWith('<<');
@@ -10,10 +11,10 @@ export function DemoCue({scene, cue}: {scene: SceneBase; cue: DemoData}) {
     <div className="scene-pad demo">
       <KickerTitle kicker={scene.kicker} title={scene.title} pills={scene.pills}/>
       <p className="lead demo-lead">{cue.lead}</p>
-      <ol className="demo-chapters">
-        {cue.chapters.map(c => (
+      <ol className="demo-chapters stagger">
+        {cue.chapters.map((c, i) => (
           <li key={c.no} className="demo-card">
-            <span className="kpi demo-no">{c.no}</span>
+            <div className="demo-illustration"><span className="kpi demo-no">{c.no}</span><DemoDrawing id={scene.id} index={i}/></div>
             <span className="card-title">{c.title}</span>
             <span className="body demo-text">{c.text}</span>
           </li>

@@ -10,7 +10,7 @@ export default function Scene08(_: SceneProps) {
   return (
     <div className="scene-pad">
       <KickerTitle kicker={s08.kicker} title={s08.title} pills={s08.pills}/>
-      <div className="s08-grid">
+      <div className="s08-grid stagger">
         {b.rules.map(r => {
           const last = r.title === 'Messung' ? r.lines.length - 1 : -1;
           return (

@@ -7,8 +7,7 @@ export default function Scene22({step}: SceneProps) {
   const b = s22.body;
   return (
     <div className="scene-pad s22">
-      <img className="s22-img" src={b.image.src} alt={b.image.alt}/>
-      <span className="s22-glow" aria-hidden/>
+      <div className="s22-img hearth"><img src="/media/kaminofen.png" alt={b.image.alt}/></div>
       <div className="s22-copy">
         <KickerTitle kicker={s22.kicker} title={s22.title}/>
         <div className="s22-pills">{s22.pills.map(g => <PillGroup key={g.stage} group={g}/>)}</div>

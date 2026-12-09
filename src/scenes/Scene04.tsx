@@ -23,7 +23,7 @@ export default function Scene04({step}: SceneProps) {
         </div>
         <ol className="s04-moments">
           {b.moments.map((m, i) => (
-            <li key={m.no} className={`step-item reveal ${step >= i + 1 ? 'is-shown' : ''}`} aria-hidden={step < i + 1} inert={step < i + 1}>
+            <li key={m.no} aria-current={step === i + 1 ? 'step' : undefined} className={`step-item reveal ${step >= i + 1 ? 'is-shown' : ''}`} aria-hidden={step < i + 1} inert={step < i + 1}>
               <button className="s04-moment" onClick={() => navigate(m.href)} title={`Zur Journey: ${m.title}`}>
                 <StepCircle>{m.no}</StepCircle>
                 <span className="kicker kt-kicker">{m.month}</span>

@@ -1,4 +1,3 @@
-import {ChevronRight} from 'lucide-react';
 import {s03, type Stage} from '../content/scenes.de';
 import {CaptionArea, KickerTitle, Reveal, Segmented, StagePill, StepCircle, useStepped} from '../components/ui';
 import type {SceneProps} from './index';
@@ -34,7 +33,11 @@ export default function Scene03({step}: SceneProps) {
                   </p>
                 ))}
               </div>
-              {i < b.nodes.length - 1 && <ChevronRight key={view} className="s03-arrow" size={20} aria-hidden style={{'--i': i} as React.CSSProperties}/>}
+              {i < b.nodes.length - 1 && (
+                <svg key={view} className="s03-arrow" width="24" height="16" aria-hidden style={{'--i': i} as React.CSSProperties}>
+                  <path d="M0 8H22 M16 2L22 8L16 14" fill="none" stroke="currentColor" strokeWidth="1.5"/>
+                </svg>
+              )}
             </div>
           );
         })}

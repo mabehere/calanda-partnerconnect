@@ -9,7 +9,7 @@ export default function Scene14({step}: SceneProps) {
   return (
     <div className="scene-pad">
       <KickerTitle kicker={s14.kicker} title={s14.title} pills={s14.pills}/>
-      <div className="s06-flow s14-flow"><StepRow steps={b.flow} shown={Math.min(step + 1, b.flow.length)} kpiLabel={b.kpiLabel}/></div>
+      <div className="s06-flow s14-flow"><StepRow steps={b.flow} shown={step + 1} kpiLabel={b.kpiLabel}/></div>
       <div className="s06-bottom">
         <Reveal show={step >= 7} className="s06-exception"><ExceptionBox data={b.exception}/></Reveal>
         <Drawer data={b.drawer}/>

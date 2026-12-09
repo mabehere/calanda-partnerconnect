@@ -22,6 +22,7 @@ export default function Presenter() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || (e.key === ' ' && (e.target as Element).closest('button,a'))) return;
       if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); send({t: 'cmd', cmd: 'next'}); }
       if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); send({t: 'cmd', cmd: 'prev'}); }
     };

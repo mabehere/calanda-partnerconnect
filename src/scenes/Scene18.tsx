@@ -1,4 +1,5 @@
 import {s18} from '../content/scenes.de';
+import {Comparison} from '../components/Comparison';
 import {Rich} from '../components/Rich';
 import {CaptionArea, KickerTitle, LinkChip, Reveal} from '../components/ui';
 import {Calculator} from './Calculator';
@@ -17,7 +18,7 @@ export default function Scene18({step}: SceneProps) {
         {b.kpiRows.map((k, i) => (
           <div role="row" key={k.label} className="s18-kpi-row">
             <span role="cell" className="card-title">{k.label}</span>
-            <span role="cell" className="step s18-val">{k.before} <span className="s18-after" style={{'--i': i} as React.CSSProperties}>→ <span className={k.key ? 'accent' : undefined}><Rich text={k.after}/></span></span></span>
+            <span role="cell" className="step s18-val"><Comparison before={k.before} after={k.after}/>{k.before} <span className="s18-after" style={{'--i': i} as React.CSSProperties}>→ <span className={k.key ? 'accent' : undefined}><Rich text={k.after}/></span></span></span>
             <span role="cell" className="caption">{k.method}</span>
             <span role="cell" className="caption muted">{k.owner}</span>
           </div>

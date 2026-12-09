@@ -18,7 +18,7 @@ export default function Scene16({step}: SceneProps) {
         <div className="s16-example">
           <p className="caption muted">{b.example}</p>
           <Segmented<Mode> label="KI ein- oder ausblenden" options={[{id: 'off', label: b.toggle.off}, {id: 'on', label: b.toggle.on}]} value={mode} onChange={setMode}/>
-          <InfoCard title={card.title} lines={card.lines} dense className={mode === 'on' ? 's16-ki' : ''}/>
+          <InfoCard key={mode} title={card.title} lines={card.lines} dense className={mode === 'on' ? 's16-ki' : ''}/>
         </div>
         <Reveal show={step >= 2} className="s16-pilot">
           <p className="kicker kt-kicker"><Rich text={b.pilotLabel}/></p>

@@ -1,5 +1,5 @@
 // Gemeinsame Bausteine des Design-Systems «Caleira Pitch». Farben nur über Tokens (styles.css).
-import {useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode} from 'react';
+import {useContext, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode} from 'react';
 import {ArrowRight, Mail} from 'lucide-react';
 import type {Table} from '../content/scenes.de';
 import {ASSUMPTION_LEGEND, type ExceptionBox as ExceptionData, type Kpi, type SceneBase, type Stage, type StagePillGroup, type Statement, type Step} from '../content/scenes.de';
@@ -48,11 +48,11 @@ export function StepCircle({children, soot = false}: {children: ReactNode; soot?
 }
 
 /** Schrittfolge mit Kreisen, 1,5 px Verbindungslinie, Akteur und optional Stufen-Pill. shown = Anzahl sichtbarer Schritte. */
-export function StepRow({steps, shown, kpiLabel = 'KPI-Messpunkt', soot}: {steps: Step[]; shown: number; kpiLabel?: string; soot?: number}) {
+export function StepRow({steps, shown, kpiLabel = 'KPI-Messpunkt', soot, current = soot ?? shown - 1}: {steps: Step[]; shown: number; kpiLabel?: string; soot?: number; current?: number | null}) {
   return (
     <ol className="step-row" style={{'--n': steps.length} as CSSProperties}>
       {steps.map((s, i) => (
-        <li key={i} className={`step-item reveal ${i < shown ? 'is-shown' : ''}`} aria-hidden={i >= shown} inert={i >= shown}>
+        <li key={i} aria-current={i === current && i < shown ? 'step' : undefined} className={`step-item reveal ${i < shown ? 'is-shown' : ''}`} aria-hidden={i >= shown} inert={i >= shown}>
           <div className="step-head">
             {s.kpi && <span className="kicker step-kpi">{kpiLabel}</span>}
             <StepCircle soot={soot === i}>{i + 1}</StepCircle>
@@ -70,7 +70,8 @@ export function StepRow({steps, shown, kpiLabel = 'KPI-Messpunkt', soot}: {steps
 export function CountUp({value, run}: {value: string; run: boolean}) {
   const reduced = useContext(ReducedMotion);
   const [shown, setShown] = useState(value);
-  const done = useRef(false);
+  // Beim Wiedereinstieg in einen offenen Schritt sofort den Endwert zeigen.
+  const done = useRef(run);
   useLayoutEffect(() => {
     const m = /^(\D*?)(\d[\d’]*)(\D*)$/.exec(value);
     if (!m || !run || reduced || done.current) return;
@@ -81,7 +82,7 @@ export function CountUp({value, run}: {value: string; run: boolean}) {
     const start = performance.now();
     const tick = (t: number) => {
       const k = Math.min(1, (t - start) / 700);
-      setShown(fmt(target * (1 - Math.pow(1 - k, 3))));
+      setShown(k === 1 ? value : fmt(target * (1 - Math.pow(1 - k, 3))));
       if (k < 1) raf = requestAnimationFrame(tick);
     };
     setShown(fmt(0));
@@ -152,7 +153,7 @@ export function Segmented<T extends string>({label, options, value, onChange}: {
 /** Zustand, den «Weiter» vorgibt und ein Klick vorübergehend überschreibt (bis zum nächsten Schritt). */
 export function useStepped<T>(fromStep: T, step: number): [T, (v: T) => void] {
   const [override, setOverride] = useState<{v: T} | null>(null);
-  useEffect(() => setOverride(null), [step]);
+  useLayoutEffect(() => setOverride(null), [step]);
   return [override ? override.v : fromStep, (v: T) => setOverride({v})];
 }
 

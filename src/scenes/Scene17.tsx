@@ -17,7 +17,7 @@ export default function Scene17({step}: SceneProps) {
             <div key={o.data} role="listitem">
               <button className={`s17-item ${sel === i ? 'is-on' : ''}`} aria-expanded={sel === i} onClick={() => setSel(i)}>
                 <span className="body">{o.data}</span>
-                <span className="req-tag kicker s17-sys">{o.leading}</span>
+                <span className="s17-flow" aria-hidden/><span className="req-tag kicker s17-sys">{o.leading}</span>
               </button>
               {sel === i && <p className="caption s17-others"><span className="muted">{b.tableHead[2]}: </span>{o.others}</p>}
             </div>

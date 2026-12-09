@@ -14,7 +14,7 @@ export default function Scene02({step}: SceneProps) {
           <ul className="bullets">{b.facts.map(f => <li key={f} className="body">{f}</li>)}</ul>
         </div>
         {b.kpis.map((k, i) => (
-          <Reveal key={k.value} show={step >= i + 1} className="s02-kpi">
+          <Reveal key={k.value} show={step >= i + 1} className={step === i + 1 ? 's02-kpi is-current' : 's02-kpi'}>
             <KpiTile kpi={k} run={step >= i + 1}/>
           </Reveal>
         ))}

@@ -14,7 +14,7 @@ export default function Scene11({step}: SceneProps) {
   return (
     <div className="scene-pad">
       <KickerTitle kicker={s11.kicker} title={s11.title} pills={s11.pills}/>
-      <div className="s06-flow"><StepRow steps={b.flow} shown={Math.min(step + 1, b.flow.length)} kpiLabel={b.kpiLabel} soot={down ? handover : undefined}/></div>
+      <div className="s06-flow"><StepRow steps={b.flow} shown={step + 1} kpiLabel={b.kpiLabel} soot={down ? handover : undefined}/></div>
       <div className="bottom-row">
         <Reveal show={down} className="s11-left"><ExceptionBox data={b.exception}/></Reveal>
         <div className="s11-right">

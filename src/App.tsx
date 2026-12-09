@@ -1,7 +1,7 @@
 // Shell der Präsentation: Szenen-Engine (Hash + Schritte), Chrome, Overlays, Presenter-Sync.
 // Inhalte kommen aus src/content/scenes.de.ts, Szenen-Layouts aus src/scenes/.
 import {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react';
-import {AnimatePresence, motion, MotionConfig} from 'motion/react';
+import {motion, MotionConfig} from 'motion/react';
 import {MAIN_SCENES} from './content/scenes.de';
 import {first, hrefToPos, last, next, parseHash, prev, samePos, sceneAt, toHash, type Pos} from './lib/nav';
 import {Navigate, ReducedMotion, StageOverlay} from './lib/util';
@@ -51,6 +51,18 @@ function Pitch() {
   const channel = useRef<BroadcastChannel | null>(null);
 
   const scene = sceneAt(pos);
+  const sceneEl = useRef<HTMLElement>(null);
+  const previousScene = useRef<string | null>(null);
+
+  // Beim Zurückblättern bereits erreichte Schritte ohne erneuten Aufbau zeigen.
+  // Die kurze Überblendung der Szene selbst bleibt erhalten.
+  useLayoutEffect(() => {
+    if (previousScene.current !== scene.id && pos.step > 0) {
+      const content = sceneEl.current?.firstElementChild;
+      content?.getAnimations({subtree: true}).forEach(animation => animation.finish());
+    }
+    previousScene.current = scene.id;
+  }, [scene.id, pos.step]);
 
   const go = useCallback((p: Pos) => {
     setPos(cur => {
@@ -91,6 +103,13 @@ function Pitch() {
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, [go]);
+
+  useEffect(() => {
+    const preference = matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setReduced(preference.matches);
+    preference.addEventListener('change', sync);
+    return () => preference.removeEventListener('change', sync);
+  }, []);
 
   // Vollbild
   useEffect(() => {
@@ -172,15 +191,13 @@ function Pitch() {
               <div className="stage-box" style={{width: 960 * scale, height: 540 * scale}}>
                 <div className="stage" style={{transform: `scale(${scale})`}}>
                   <StageOverlay.Provider value={overlayEl}>
-                    <AnimatePresence mode="wait" initial={false}>
-                      <motion.div
-                        key={scene.id} className="scene"
-                        initial={{opacity: 0}} animate={{opacity: 1}} exit={{opacity: 0}}
-                        transition={{duration: reduced ? 0 : 0.2}}
-                      >
-                        <Scene scene={scene} step={pos.step}/>
-                      </motion.div>
-                    </AnimatePresence>
+                    <motion.section
+                      ref={sceneEl} key={scene.id} className="scene" data-scene={scene.id} aria-label={scene.title}
+                      initial={reduced ? false : {opacity: 0}} animate={{opacity: 1}}
+                      transition={{duration: reduced ? 0 : 0.3, ease: [0.22, 0.7, 0.24, 1]}}
+                    >
+                      <Scene scene={scene} step={pos.step}/>
+                    </motion.section>
                   </StageOverlay.Provider>
                   <div className="stage-overlay" ref={setOverlayEl}/>
                 </div>

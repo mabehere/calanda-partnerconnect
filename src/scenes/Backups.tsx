@@ -156,7 +156,7 @@ export function B9(_: SceneProps) {
   return (
     <div className="scene-pad">
       <KickerTitle kicker={b9.kicker} title={b9.title}/>
-      <div className="b9-steps"><StepRow steps={b.steps} shown={b.steps.length}/></div>
+      <div className="b9-steps"><StepRow steps={b.steps} shown={b.steps.length} current={null}/></div>
       <div className="b9-cards stagger">
         {b.cards.map(c => (
           <InfoCard key={c.title} title={c.title} dense>

@@ -1,3 +1,4 @@
+import {CirclePlus} from 'lucide-react';
 import {useState} from 'react';
 import {s19} from '../content/scenes.de';
 import {DrawerPanel} from '../components/Drawer';
@@ -16,9 +17,9 @@ export default function Scene19({step}: SceneProps) {
       <ol className="step-row s19-months" style={{'--n': b.months.length} as React.CSSProperties}>
         {b.months.map((mo, i) => (
           <li key={mo.no} className="step-item">
-            <button className="s19-month" onClick={() => setOpen(i)} title={`${b.gateLabel}: ${mo.gate}`}>
+            <button className="s19-month" aria-haspopup="dialog" aria-expanded={open === i} onClick={() => setOpen(i)} title={`${b.gateLabel}: ${mo.gate}`}>
               <div className="step-head"><StepCircle>{mo.no}</StepCircle></div>
-              <span className="kicker kt-kicker">{mo.label.split(' · ')[1] ?? mo.label}</span>
+              <span className="kicker kt-kicker">{mo.label.split(' · ')[1] ?? mo.label}<CirclePlus size={12} aria-hidden/></span>
               <span className="body">{mo.text}</span>
             </button>
           </li>

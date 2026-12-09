@@ -118,7 +118,7 @@ test('Offline: keine Anfragen ausser an den lokalen Server', async ({page}) => {
   });
   await page.goto('/#scene-1');
   for (let i = 0; i < 80; i++) await page.keyboard.press('ArrowRight');
-  for (let b = 1; b <= 8; b++) await page.goto(`/#backup-${b}`);
+  for (let b = 1; b <= 9; b++) await page.goto(`/#backup-${b}`);
   await page.goto('/?presenter=1');
   expect(external).toEqual([]);
 });

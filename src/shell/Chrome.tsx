@@ -19,7 +19,7 @@ export function TopBar({reduced, onMotion, notes, onNotes, full, onFull}: TopBar
         <button className="chip caption" aria-pressed={!reduced} onClick={e => { onMotion(); blurAfterPointer(e); }}>
           <span className={`motion-dot ${reduced ? 'is-off' : ''}`} aria-hidden/>Motion {reduced ? 'aus' : 'an'}
         </button>
-        <button className="icon-btn" aria-label="Sprechernotizen" aria-pressed={notes} title="Sprechernotizen" onClick={e => { onNotes(); blurAfterPointer(e); }}><NotebookPen size={18}/></button>
+        <button className="icon-btn" aria-label="Sprechernotizen" aria-pressed={notes} title="Sprechernotizen" onClick={onNotes}><NotebookPen size={18}/></button>
         <button className="icon-btn" aria-label={full ? 'Vollbild beenden' : 'Vollbild (F)'} title={full ? 'Vollbild beenden' : 'Vollbild (F)'} onClick={e => { onFull(); blurAfterPointer(e); }}>
           {full ? <Minimize size={18}/> : <Maximize size={18}/>}
         </button>
@@ -73,7 +73,7 @@ export function BottomBar({pos, full, onOverview, onSources, onBack, onNext, onJ
   if (full) return <footer className="bottombar is-thin">{progress}{counter}</footer>;
   return (
     <footer className="bottombar">
-      <button className="chip body" onClick={e => { onOverview(); blurAfterPointer(e); }}><Grid2X2 size={16} aria-hidden/>Kapitelübersicht</button>
+      <button className="chip body" onClick={onOverview}><Grid2X2 size={16} aria-hidden/>Kapitelübersicht</button>
       <div className="bottom-center">
         {counter}
         {progress}
@@ -81,7 +81,7 @@ export function BottomBar({pos, full, onOverview, onSources, onBack, onNext, onJ
       </div>
       <div className="bottom-right">
         {returnLabel && <button className="chip body" onClick={e => { onReturn(); blurAfterPointer(e); }}><Undo2 size={16} aria-hidden/>{returnLabel}</button>}
-        <button className="chip body" onClick={e => { onSources(); blurAfterPointer(e); }}>Quellen & Backup</button>
+        <button className="chip body" onClick={onSources}>Quellen & Backup</button>
         <button className="icon-btn" aria-label="Zurück" title="Zurück (←)" onClick={e => { onBack(); blurAfterPointer(e); }}><ArrowLeft size={18}/></button>
         <button className="btn-primary card-title" onClick={e => { onNext(); blurAfterPointer(e); }}>Weiter <ArrowRight size={18} aria-hidden/></button>
       </div>
