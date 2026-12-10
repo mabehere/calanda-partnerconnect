@@ -441,7 +441,7 @@ a { color: inherit; }
 .s03-module { display: inline-flex; align-items: center; gap: var(--space-xs); height: 36px; padding: 0 8px 0 14px; border-radius: var(--radius-full); }
 .s03-module.is-live { background: var(--surface-card); }
 .s03-module.is-later { outline: 1px dashed var(--ink-muted); outline-offset: -1px; color: var(--ink-muted); }
-.s03-principles { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-m); margin-top: 20px; }
+.s03-principles { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-m); margin-top: 56px; }
 .s03-principle { display: flex; gap: 12px; align-items: flex-start; }
 .s03-principle .body { margin-bottom: 6px; }
 
