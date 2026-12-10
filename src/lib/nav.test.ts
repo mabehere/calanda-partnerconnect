@@ -43,8 +43,8 @@ describe('Navigation', () => {
     expect(count).toBe(1);
   });
 
-  it('hat 22 Hauptszenen, 8 Backups und 30 Minuten', () => {
-    expect(MAIN_SCENES).toHaveLength(22);
+  it('hat 21 Hauptszenen, 8 Backups und 30 Minuten', () => {
+    expect(MAIN_SCENES).toHaveLength(21);
     expect(BACKUP_SCENES).toHaveLength(9);
     expect(plannedStart(MAIN_SCENES.length)).toBe(TOTAL_SECONDS);
   });
