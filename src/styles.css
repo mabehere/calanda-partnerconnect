@@ -642,6 +642,11 @@ a { color: inherit; }
 }
 @keyframes ink-in { from { stroke-dashoffset: 1; } }
 .demo-foot { border-top: 1px solid var(--line); padding-top: 16px; align-items: center; }
+.demo-chapters.is-many { margin-top: 24px; row-gap: 8px; }
+.demo-chapters.is-many .demo-card { padding: 10px 0; }
+.demo-chapters.is-many .demo-no { font: var(--text-kpi); }
+.demo-chapters.is-many .demo-illustration { margin-bottom: 4px; }
+.demo-chapters.is-many .demo-drawing { width: 60px; }
 .demo-foot .btn-primary { background: var(--amber); color: var(--soot); }
 .demo-foot .btn-primary:hover { background: var(--cream); }
 .psg-col:first-child .psg-card, .s08-grid .info-card, .s16-cards .info-card, .s17-cards .info-card {
@@ -787,7 +792,7 @@ a { color: inherit; }
 @keyframes trace { from { stroke-dashoffset: 42; } }
 @keyframes trace-long { from { stroke-dashoffset: 64; } }
 
-/* Szene 18: zuerst «heute», dann das Ziel. */
+/* Szene 17: zuerst «heute», dann das Ziel. */
 .s18-after { display: inline-block; animation: enter-right 380ms var(--ease) backwards; animation-delay: calc(280ms + var(--i, 0) * var(--beat)); }
 
 /* Rechner: geänderte Werte leuchten kurz auf. */
