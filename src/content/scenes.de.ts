@@ -684,7 +684,7 @@ export const s16 = scene({
     cards: [
       { title: 'Daten', lines: ['Liest Mail- oder Formulartext. Lernt Dringlichkeit aus abgeschlossenen Fällen.'] },
       { title: 'Kontrolle', lines: ['Marco bestätigt jeden Vorschlag. Unter {A:80 %|#backup-7} Sicherheit bleibt das Feld leer.'] },
-      { title: 'Nutzen', lines: ['Dringende Fälle früher erkannt. Marco muss nicht mehr suchen.'] },
+      { title: 'Nutzen', lines: ['Dringende Fälle früher erkannt. Weniger Aufwand für Marco (Klärungszeit sinkt).'] },
       { title: 'Grenzen', lines: ['Kann falsch zuordnen. Datenschutz prüfen. Entscheidet nie über Garantie.'] },
     ] as Card[],
     drawer: {
