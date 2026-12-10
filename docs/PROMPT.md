@@ -162,7 +162,7 @@ Write unit tests that assert all of these values. The label stays: "Kapazitätsw
   - "Wertschöpfende" → "wertschöpfende".
   - Missing spaces from line breaks ("meldetSchaden", "Mailmit").
 - New sentence titles: scenes 8, 9, 10, 11, 12, 13, 15 are **proposals**. Flag them for team approval.
-- Slide 31 says Enterprise costs "USD 175 statt 100" per user, while slide 32 says "USD 175 statt 125". Keep the deck text and flag the mismatch; don't decide.
+- Slide 31 and slide 32 disagreed on the Enterprise base price per user (USD 100 vs. 125). Resolved on 10.12.2026: both now say "USD 175 statt 125".
 - **Yellow highlights in the pptx are open review items, not design.** Render them as normal text and list every one in `REVIEW.md` for the team to confirm:
   - slide 9: 6. August, Kontrollgruppe (10 %)
   - slide 14: 17 %

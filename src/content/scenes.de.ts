@@ -1166,7 +1166,7 @@ export const b7 = scene({
         'Produkt: Agentforce for Service (Case Classification, Prompt Builder)',
         'Nutzung: USD 0.10 pro Aktion × (200 Fälle + 80 Mails) ≈ USD 28/Monat',
         'Daten: Speicherung in der Schweiz (Hyperforce). Sprachmodell speichert nichts und trainiert nicht mit den Daten (Trust Layer)',
-        'Voraussetzung: Case Classification und Agentforce erst ab Enterprise (USD 175 statt 100 je Nutzer). Mehrkosten über dem Monatsbudget, darum eigener Entscheid nach dem Pilot. Offen: Modellverarbeitung in der Region, Offerte ausstehend',
+        'Voraussetzung: Case Classification und Agentforce erst ab Enterprise (USD 175 statt 125 je Nutzer). Mehrkosten über dem Monatsbudget, darum eigener Entscheid nach dem Pilot. Offen: Modellverarbeitung in der Region, Offerte ausstehend',
       ] },
     ] as Card[],
     sources: 'Quellen KI-Pilot (Stand 26.11.2026): salesforce.com/agentforce/pricing · salesforce.com/service/ai/pricing · developer.salesforce.com/docs/ai/agentforce/guide/trust.html · salesforce.com/eu/products/hyperforce-switzerland',
