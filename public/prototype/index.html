@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Caleira PartnerConnect – Klickbarer Prototyp V6</title>
+
+
+
+<style>
+:root{--ink:#1c1916;--ink2:#4a443e;--mute:#857c72;--line:#e7e1d9;--paper:#f7f3ee;--card:#fff;--ember:#c8501e;--ember2:#ef8a2e;--ok:#2f7d4f;--okbg:#e6f3ea;--warn:#a86a10;--warnbg:#fbf0dc;--err:#b42318;--errbg:#fde8e6;--blue:#2b5f8a;--bluebg:#e7f0f8;--side:#1f2a36;--r:10px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#ece7e0;color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.serif{font-family:Fraunces,Georgia,serif}
+#app{display:flex;flex-direction:column;height:100vh}
+/* top bar */
+.top{display:flex;align-items:center;gap:18px;padding:10px 16px;background:#16130f;color:#f4ede4}
+.brand{display:flex;align-items:center;gap:10px;min-width:220px}
+.brand b{display:block;font-size:15px;letter-spacing:.2px}
+.brand small{display:block;color:#b8ab9b;font-size:11.5px}
+.systabs{display:flex;gap:6px;flex:1;flex-wrap:wrap}
+.systabs button{position:relative;background:#26211b;border:1px solid #3a332b;color:#efe6da;border-radius:999px;padding:7px 14px;display:flex;align-items:center;gap:8px}
+.systabs button small{color:#a89a89;font-size:11px}
+.systabs button.on{background:var(--ember);border-color:var(--ember);color:#fff}
+.systabs button.on small{color:#ffe1cf}
+.dot{position:absolute;top:2px;right:4px;width:9px;height:9px;border-radius:50%;background:#ffb547;box-shadow:0 0 0 2px #16130f}
+.tools{display:flex;gap:8px;align-items:center}
+.phase{font-size:12px;color:#ffd7b8;border:1px solid #5a4632;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.tools button{background:transparent;border:1px solid #4a4036;color:#efe6da;border-radius:8px;padding:6px 10px;font-size:12.5px}
+.tools button:hover{border-color:#8a7a68}
+/* layout */
+.body{flex:1;display:flex;min-height:0}
+.guide{width:310px;flex:none;background:#fbf9f6;border-right:1px solid var(--line);overflow:auto;padding:14px 12px 30px}
+.guide h3{margin:2px 4px 4px;font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mute)}
+.guide .gnote{margin:0 4px 12px;font-size:12px;color:var(--mute)}
+.chap{border:1px solid var(--line);border-radius:var(--r);background:#fff;margin-bottom:8px;overflow:hidden}
+.chap.act{border-color:#e3b79c;box-shadow:0 2px 10px rgba(200,80,30,.08)}
+.chead{display:flex;align-items:center;gap:10px;padding:10px 12px;width:100%;border:0;background:none;text-align:left}
+.cnum{width:24px;height:24px;border-radius:50%;background:#f1e9e1;display:grid;place-items:center;font-weight:700;font-size:12px;flex:none}
+.chap.act .cnum{background:var(--ember);color:#fff}
+.chap.done .cnum{background:var(--ok);color:#fff}
+.chead b{display:block;font-size:13.5px}
+.chead small{color:var(--mute);font-size:11.5px}
+.prog{margin-left:auto;font-size:11.5px;color:var(--mute)}
+.steps{list-style:none;margin:0;padding:0 8px 8px}
+.step{display:flex;gap:8px;padding:7px 6px;border-radius:8px;cursor:pointer}
+.step:hover{background:#f6f1eb}
+.step .ck{width:16px;height:16px;border:1.5px solid #cbbfb2;border-radius:4px;flex:none;margin-top:2px;display:grid;place-items:center;font-size:11px;color:#fff}
+.step.ok .ck{background:var(--ok);border-color:var(--ok)}
+.step.now{background:#fff1e8}
+.step.now .ck{border-color:var(--ember)}
+.step b{font-weight:600;font-size:12.8px;display:block}
+.step.ok b{color:var(--mute);font-weight:500}
+.step small{display:block;color:var(--mute);font-size:11.5px}
+.step .opt{font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:var(--warn);margin-left:4px}
+.ff{margin:0 12px 10px;font-size:11.5px;border:1px dashed #cdbfb0;background:none;border-radius:6px;padding:4px 8px;color:var(--ink2)}
+.stage{flex:1;overflow:auto;padding:16px 18px 18px;min-width:0}
+/* window */
+.win{background:#fff;border-radius:12px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 30px rgba(60,40,20,.08);overflow:hidden;min-height:calc(100% - 4px);display:flex;flex-direction:column}
+.winbar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#f1ece6;border-bottom:1px solid var(--line);font-size:12px}
+.winbar .dots{display:flex;gap:5px}.winbar .dots i{width:10px;height:10px;border-radius:50%;background:#d9cfc4;display:block}
+.url{flex:1;background:#fff;border:1px solid var(--line);border-radius:6px;padding:3px 10px;color:var(--ink2);font-family:ui-monospace,Menlo,monospace;font-size:11.5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.t-mvp{background:var(--okbg);color:var(--ok)}.t-s2{background:var(--warnbg);color:var(--warn)}.t-sim{background:#eee;color:#555}.t-pilot{background:#f3e8fb;color:#7b4fa0}
+.wc{flex:1;position:relative}
+/* generic */
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.card h4{margin:0 0 8px;font-size:13.5px;display:flex;align-items:center;gap:8px}
+.card h4 .tag{margin-left:auto}
+.muted{color:var(--mute)}.small{font-size:12px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font-weight:500}
+.btn:hover{border-color:#bfb2a3}
+.btn.pri{background:var(--ember);border-color:var(--ember);color:#fff}
+.btn.pri:hover{background:#b24518}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.blue{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.warnb{background:var(--warnbg);border-color:#ecd3a6;color:#7a4c08}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:4px 9px;font-size:12.5px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stack>*+*{margin-top:12px}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:600;background:#eee;color:#444;white-space:nowrap}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-err{background:var(--errbg);color:var(--err)}.p-blue{background:var(--bluebg);color:var(--blue)}.p-ember{background:#fde9de;color:#a3400f}
+table{border-collapse:collapse;width:100%}
+th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--mute);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid #f0ebe5;vertical-align:top}
+tr.click{cursor:pointer}tr.click:hover td{background:#faf6f1}
+tr.hl td{background:#fff6ef}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;font-size:13px}
+.kv span{color:var(--mute)}
+.lock{font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:6px}
+.note{font-size:12px;color:var(--ink2);background:#f8f4ee;border-left:3px solid #d9c6b2;padding:8px 10px;border-radius:0 6px 6px 0}
+.note.ok{background:var(--okbg);border-color:#9ccaab}
+.note.warn{background:var(--warnbg);border-color:#e3bd77}
+.note.err{background:var(--errbg);border-color:#ec9a91}
+.note.blue{background:var(--bluebg);border-color:#9fc0dc}
+label.f{display:block;font-size:12px;color:var(--ink2);margin-bottom:10px}
+label.f input,label.f select,label.f textarea{display:block;width:100%;margin-top:4px;border:1px solid #d9d0c5;border-radius:7px;padding:8px 10px;background:#fff}
+textarea{resize:vertical}
+.chk{display:flex;gap:8px;align-items:center;font-size:13px;margin:4px 0}
+.timeline{list-style:none;margin:0;padding:0;font-size:12.5px}
+.timeline li{position:relative;padding:0 0 10px 16px;border-left:2px solid #eee4d9;margin-left:5px}
+.timeline li:before{content:'';position:absolute;left:-6px;top:3px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--ember)}
+.timeline li small{display:block;color:var(--mute);font-size:11px}
+.sys{display:inline-block;font-size:10.5px;font-weight:700;color:#fff;border-radius:4px;padding:1px 6px;letter-spacing:.3px}
+/* path */
+.path{display:flex;margin:4px 0 14px}
+.path span{flex:1;text-align:center;font-size:12px;font-weight:600;padding:7px 4px 7px 14px;background:#eef0f2;color:#5b6570;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%,10px 50%)}
+.path span:first-child{clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%);border-radius:6px 0 0 6px}
+.path span.done{background:#cfe6d7;color:#20563a}
+.path span.cur{background:var(--blue);color:#fff}
+.path span.esc{background:var(--err);color:#fff}
+/* soll-verlauf (salesforce path) */
+.sfp{background:#fff;border:1px solid var(--line);border-radius:var(--r);margin:10px 0 12px;overflow:hidden}
+.sfp-title{font-size:12px;font-weight:700;color:#16325c;padding:10px 14px 0}
+.sfp-bar{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.sfp-tog{border:1px solid var(--line);background:#fff;border-radius:6px;width:28px;height:28px;flex:none;color:var(--ink2);font-size:12px;padding:0}
+.sfp-steps{display:flex;flex:1;min-width:0}
+.sfp-steps>*{flex:1;min-width:0;border:0;font-size:12px;font-weight:600;padding:8px 6px 8px 18px;margin-left:-6px;background:#eef0f2;color:#5b6570;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%,12px 50%)}
+.sfp-steps>*:first-child{margin-left:0;padding-left:10px;border-radius:16px 0 0 16px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%)}
+.sfp-steps>*:last-child{border-radius:0 16px 16px 0;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,12px 50%)}
+.sfp-steps .done{background:#d4ebdd;color:#1f5a3a}
+.sfp-steps .cur{background:#0b5cab;color:#fff}
+.sfp-steps .esc{background:var(--err);color:#fff}
+.sfp-steps .sel:not(.cur):not(.esc){background:#cfe1f3;color:#0b3f73}
+.sfp-steps .sel.done:not(.cur){background:#a9d4b8;color:#173f29}
+.sfp-steps button:hover:not(.cur):not(.esc){filter:brightness(.96)}
+.sfp-detail{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:12px 18px;padding:12px 16px 14px;border-top:1px solid var(--line);background:#fafbfc}
+.sfp-detail h5{margin:0 0 7px;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--mute);font-weight:700}
+.sfp-detail .kv{grid-template-columns:auto 1fr;font-size:12.5px;gap:4px 10px}
+.sfp-detail ul{margin:0;padding-left:16px;font-size:12.5px;color:var(--ink2)}
+.sfp-detail ul li+li{margin-top:4px}
+.sfp-head{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute)}
+.sfp-head b{color:var(--ink)}
+.sfp-head button{border:0;background:none;color:var(--blue);font-size:12px;text-decoration:underline;padding:0;margin-left:auto}
+.sfp-now{padding:9px 14px 11px;font-size:13px}
+.sfp.compact{margin:0 0 16px}
+.sfp.compact .sfp-steps{padding:10px 12px 0}
+.sfp.compact .sfp-steps>*{font-size:13px;padding:9px 6px 9px 18px}
+.sfp.compact .sfp-steps>*:first-child{padding-left:10px}
+.rw{display:inline-block;font-size:10.5px;color:#7a6a55;border:1px dashed #cdbca5;border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:1px}
+.tlsec{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--mute);margin:4px 0 8px}
+.timeline.plan{margin-bottom:14px}
+.timeline.plan li{border-left:2px dashed #c9d6e3;color:var(--ink2)}
+.timeline.plan li:before{border:2px dashed #8fa6bd;background:#fff}
+.timeline.plan li.next{color:var(--ink)}
+.timeline.plan li.next:before{background:#0b5cab;border:2px solid #0b5cab;box-shadow:0 0 0 3px #d6e6f6}
+/* notizen */
+.cnt2{background:#eef0f2;border-radius:999px;padding:0 7px;font-size:11px;color:var(--ink2);font-weight:600}
+.ntiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.ntile{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:12.5px;box-shadow:0 1px 1px rgba(0,0,0,.03)}
+.ntile.pin{background:#fffaeb;border-color:#f0d48a;border-top:3px solid #e0a82e}
+.nth{display:flex;align-items:flex-start;gap:6px}.nth b{flex:1}
+.ntb{color:var(--ink2);white-space:pre-line}
+.ntf{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--mute);margin-top:auto;padding-top:6px;border-top:1px solid #f1ece6}
+.nact{display:flex;gap:12px}
+.nact button{border:0;background:none;padding:0;font-size:11px;color:var(--blue)}
+.nform{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;padding:10px;background:#f7f9fb;border:1px solid #dfe6ee;border-radius:8px}
+.nform input:not([type=checkbox]),.nform textarea{border:1px solid #d9d0c5;border-radius:7px;padding:7px 9px;background:#fff;width:100%}
+.nform .btn{align-self:flex-start}
+.nbanner{display:flex;flex-direction:column;gap:3px;background:#fff8e1;border:1px solid #f0d48a;border-left:4px solid #e0a82e;border-radius:8px;padding:8px 12px;font-size:12.5px;margin:10px 0 0}
+.nbanner>b{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#8a5a00}
+#pitch .ntile{font-size:14px}#pitch .ntf{font-size:12px}
+@media (max-width:1250px){.sfp-detail{grid-template-columns:1fr 1fr}}
+/* website */
+.site{background:#fbf8f4;min-height:100%}
+.snav{display:flex;align-items:center;gap:18px;padding:14px 28px;border-bottom:1px solid #eee5da;background:#fffdfa;position:sticky;top:0;z-index:2}
+.logo{font-family:Fraunces,serif;font-weight:600;letter-spacing:3px;font-size:18px}
+.snav .aud{display:flex;gap:4px}
+.snav .aud button{border:0;background:none;padding:6px 10px;border-radius:6px;color:var(--ink2)}
+.snav .aud button.on{background:#f3e7dc;color:var(--ink);font-weight:600}
+.langs{display:flex;gap:2px;margin-left:auto}
+.langs button{border:1px solid transparent;background:none;border-radius:5px;padding:3px 7px;font-size:12px;font-weight:600;color:var(--mute)}
+.langs button.on{border-color:var(--ink);color:var(--ink)}
+.cmsbtn{border:1px dashed #b9a28c;background:#fff8f0;color:#7a4c08;border-radius:6px;padding:5px 9px;font-size:12px}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;padding:44px 28px 36px;align-items:center}
+.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:1.4px;color:var(--ember);font-weight:600}
+.hero h1{font-family:Fraunces,serif;font-weight:600;font-size:44px;line-height:1.05;margin:10px 0 12px}
+.hero p{font-size:16px;color:var(--ink2);max-width:520px}
+.heroart{background:radial-gradient(circle at 50% 70%,#3a2016,#15110e 70%);border-radius:16px;height:260px;display:grid;place-items:center}
+.sect{padding:10px 28px 34px}
+.sect h2{font-family:Fraunces,serif;font-weight:600;font-size:24px;margin:0 0 14px}
+.models{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.model{background:#fff;border:1px solid #eee5da;border-radius:12px;padding:14px;text-align:center}
+.model .art{height:130px;display:grid;place-items:center;background:#f6efe7;border-radius:8px;margin-bottom:10px}
+.cms{background:#fff8f0;border:1px dashed #d4b391;border-radius:10px;padding:12px;margin-bottom:12px}
+.ben{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
+.ben div{background:#fff;border:1px solid #eee5da;border-radius:12px;padding:14px}
+.ben b{display:block;margin-bottom:4px}
+/* crm */
+.crm{display:flex;min-height:100%}
+.cside{width:190px;background:var(--side);color:#cfd8e2;padding:12px 8px;flex:none}
+.cside .app{font-size:12px;color:#8fa2b6;padding:4px 10px 12px;border-bottom:1px solid #2f3d4c;margin-bottom:8px}
+.cside .app b{display:block;color:#fff;font-size:13.5px}
+.cside button{display:flex;justify-content:space-between;width:100%;text-align:left;border:0;background:none;color:inherit;padding:8px 10px;border-radius:7px;font-size:13px}
+.cside button.on{background:#2e3e50;color:#fff}
+.cside .cnt{background:#3c4f63;border-radius:999px;padding:0 7px;font-size:11px}
+.cside .user{margin-top:18px;border-top:1px solid #2f3d4c;padding:12px 10px 0;font-size:12px;color:#8fa2b6}
+.cside .user b{display:block;color:#fff}
+.cmain{flex:1;padding:16px 18px;background:#f4f5f7;min-width:0}
+.chdr{display:flex;align-items:flex-start;gap:12px;margin-bottom:6px}
+.chdr h2{margin:0;font-size:20px}
+.chdr .sub{font-size:12px;color:var(--mute)}
+.chdr .acts{margin-left:auto;display:flex;gap:8px}
+.cgrid{display:grid;grid-template-columns:1.25fr .75fr;gap:12px;align-items:start}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.kpi small{color:var(--mute);font-size:11.5px;display:block}
+.kpi b{font-size:22px;display:block;margin:4px 0}
+.crit{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid #f1ece6;font-size:13px}
+.crit:last-child{border:0}
+.ic{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;flex:none;margin-top:1px}
+.ic.y{background:var(--okbg);color:var(--ok)}.ic.n{background:var(--errbg);color:var(--err)}.ic.q{background:var(--warnbg);color:var(--warn)}
+.ai{border:1px solid #d9c3ee;background:linear-gradient(180deg,#faf5ff,#fff)}
+.ai h4{color:#5e3486}
+.conf{display:inline-block;width:46px;height:6px;border-radius:3px;background:#eee;position:relative;vertical-align:middle;margin-right:6px}
+.conf i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:#7b4fa0}
+.mail{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:#fffdfb;font-size:13px;white-space:pre-line}
+.cmp td,.cmp th{font-size:12.5px}
+.cmp td:first-child{font-weight:600;width:90px}
+/* marketing */
+.mk{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:16px;background:#f6f3f9;min-height:100%}
+.flow{display:flex;flex-direction:column;align-items:stretch}
+.node{background:#fff;border:1px solid #e2d9ec;border-radius:10px;padding:10px 12px;font-size:13px}
+.node b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:#7b4fa0;margin-bottom:2px}
+.arrow{height:16px;border-left:2px solid #cdbbe0;margin:0 auto}
+.emailbox{background:#fff;border:1px solid #e2d9ec;border-radius:12px;overflow:hidden}
+.emhead{padding:10px 14px;border-bottom:1px solid #eee;font-size:12px;color:var(--mute)}
+.embody{padding:18px 20px;font-size:13.5px;white-space:pre-line}
+.embody .cta{display:inline-block;background:var(--ember);color:#fff;border-radius:7px;padding:8px 14px;font-weight:600;margin:8px 0}
+.embrand{font-family:Fraunces,serif;letter-spacing:3px;font-weight:600;margin-bottom:10px}
+/* portal */
+.pswitch{display:flex;gap:6px;padding:8px 12px;background:#f7f2ec;border-bottom:1px solid var(--line)}
+.pswitch button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:5px 10px;font-size:12.5px}
+.pswitch button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.portal{background:#faf8f5;min-height:100%}
+.phead{display:flex;align-items:center;gap:16px;padding:12px 22px;background:#1d1915;color:#f3ebe1}
+.phead .logo{color:#fff;font-size:16px}
+.phead nav{display:flex;gap:4px}
+.phead nav button{background:none;border:0;color:#cdbfaf;padding:6px 10px;border-radius:6px;position:relative}
+.phead nav button.on{background:#3a3129;color:#fff}
+.phead .badge{background:var(--ember);color:#fff;border-radius:999px;font-size:10.5px;padding:0 6px;margin-left:4px}
+.phead .me{margin-left:auto;font-size:12px;color:#cdbfaf;display:flex;gap:10px;align-items:center}
+.phead .btn{color:var(--ink)}
+.phead .langs button{color:#a8998a}.phead .langs button.on{border-color:#fff;color:#fff}
+.pbody{padding:18px 22px}
+.prods{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.prod{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column}
+.prod .art{height:110px;display:grid;place-items:center;background:#f4ede5;border-radius:8px;margin-bottom:8px}
+.price{font-size:18px;font-weight:700}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:28px;height:28px;border:1px solid var(--line);background:#fff;border-radius:6px}
+.track{display:flex;gap:0;margin-top:8px}
+.track span{flex:1;font-size:11px;text-align:center;padding-top:16px;position:relative;color:var(--mute)}
+.track span:before{content:'';position:absolute;top:4px;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#ddd}
+.track span:after{content:'';position:absolute;top:8px;left:calc(50% + 7px);right:calc(-50% + 7px);height:2px;background:#e3dcd3}
+.track span:last-child:after{display:none}
+.track span.ok{color:var(--ok);font-weight:600}.track span.ok:before{background:var(--ok)}
+.track span.err{color:var(--err);font-weight:600}.track span.err:before{background:var(--err)}
+.banner{background:linear-gradient(110deg,#2a1a12,#6b2c12 60%,#c8501e);color:#fff;border-radius:12px;padding:18px 20px;display:flex;align-items:center;gap:16px}
+.banner .btn{color:var(--ink)}
+.banner h3{font-family:Fraunces,serif;margin:0 0 4px;font-size:20px}
+.mailclient{display:grid;grid-template-columns:300px 1fr;min-height:100%}
+.mlist{border-right:1px solid var(--line);background:#fbf9f7}
+.mitem{padding:11px 14px;border-bottom:1px solid #f0ebe5;cursor:pointer}
+.mitem:hover{background:#f6f0e9}
+.mitem.on{background:#fff1e8}
+.mitem b{display:block;font-size:13px}
+.mitem.unread b:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ember);margin-right:6px;vertical-align:middle}
+.mitem small{color:var(--mute);font-size:11.5px}
+.mread{padding:18px 22px}
+/* erp */
+.erp{background:#eef0ef;min-height:100%;padding:16px;font-size:13px}
+.erp .card{border-radius:6px}
+.erp h4{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;text-transform:uppercase;letter-spacing:.6px}
+.light{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+/* flow footer */
+.flowbar{background:#fff;border-top:1px solid var(--line);font-size:12px}
+.flowrow{display:flex;align-items:center;gap:12px;padding:7px 14px;overflow:hidden}
+.flowrow .lbl{font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--mute);white-space:nowrap}
+.fev{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;gap:6px;align-items:center;min-width:0}
+.fev.err{color:var(--err)}
+.flowall{max-height:240px;overflow:auto;border-top:1px solid var(--line);padding:6px 14px}
+.flowall div{padding:4px 0;border-bottom:1px solid #f4efe9;display:flex;gap:8px;align-items:baseline}
+.flowall time{color:var(--mute);font-size:11px;white-space:nowrap;width:110px;flex:none}
+.toast{position:fixed;right:18px;bottom:56px;background:#1c1916;color:#fff;padding:10px 14px;border-radius:9px;max-width:420px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:50}
+.empty{padding:30px;text-align:center;color:var(--mute)}
+@media (max-width:1250px){.guide{width:260px}.hero h1{font-size:36px}.kpis{grid-template-columns:repeat(2,1fr)}}
+
+/* Guided pitch: chapter 1 only */
+#pitch{position:fixed;inset:0;z-index:200;background:#f6f3ef;display:flex;flex-direction:column;color:#24201b;font:16px/1.45 Inter,system-ui,sans-serif}
+#pitch *{box-sizing:border-box}#pitch button{font:inherit;cursor:pointer} .pcbar{height:62px;background:#201c18;color:#fff;display:flex;align-items:center;gap:18px;padding:0 34px}.pcbar strong{letter-spacing:.1em;font-size:14px}.pcbar .context{color:#f1b58e;font-size:13px}.pcbar .right{margin-left:auto;display:flex;gap:10px}.pcbar button,.pcfoot button{background:transparent;border:1px solid #81756a;color:inherit;border-radius:6px;padding:7px 14px;font-size:14px}.pcstage{flex:1;min-height:0;overflow:auto;padding:26px 42px}.pcfoot{background:#fff;border-top:1px solid #ded8d0;padding:13px 32px;display:flex;align-items:center;gap:12px}.pcfoot button{border-color:#d0c7bd}.pcfoot .primary,.pcbtn{background:#b84b20;color:white;border:0;border-radius:6px;padding:11px 19px;font-weight:650}.pcfoot .primary{margin-left:auto}.pcfoot button:disabled{opacity:.38;cursor:not-allowed}.pcprog{height:4px;background:#ded6cb}.pcprog>i{display:block;height:4px;background:#c8501e;transition:width .2s}.pcstep{font-size:12px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:#a74622;margin-bottom:10px}.pcstage h1{font:600 clamp(32px,3.2vw,52px)/1.12 Georgia,serif;margin:0 0 14px;letter-spacing:-.025em}.pcstage h2{font:600 26px/1.2 Georgia,serif;margin:0 0 10px}.pcstage h3{font-size:16px;margin:0 0 10px}.pcstage p{margin:0 0 12px}.pcpanel{background:#fff;border:1px solid #e2dcd4;border-radius:9px;padding:24px}.pcwide{max-width:1100px;margin:auto}.pcgrid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.pcgrid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.pcmuted{color:#73695e;font-size:14px}.pcbig{font:600 42px Georgia,serif;color:#b84b20}.pcsite{background:#fffdf9;border:1px solid #ded8d0;border-radius:10px;overflow:hidden}.pcnav{display:flex;gap:22px;align-items:center;padding:16px 27px;border-bottom:1px solid #e4ddd4;font-size:13px}.pclogo{font:600 25px Georgia,serif;letter-spacing:.18em;margin-right:auto}.pcsitehero{display:grid;grid-template-columns:1.05fr .95fr;gap:28px;padding:38px}.pcart{min-height:265px;display:grid;place-items:center;background:linear-gradient(125deg,#cbb9a5,#eee5d9 48%,#b8a48d);border-radius:4px;position:relative;overflow:hidden}.pcart:before{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 36%,#ffffff60 37%,transparent 60%)}.pcart svg{position:relative;filter:drop-shadow(10px 16px 11px #30251b55)}.pcform label{font-size:13px;display:block;font-weight:600}.pcform input:not([type=checkbox]),.pcform select{display:block;width:100%;font:inherit;padding:8px 10px;border:1px solid #cfc7bd;border-radius:5px;margin:4px 0 11px}.pcform .check{display:flex;align-items:center;gap:7px;margin:7px 0;font-weight:400}.pcmail{max-width:880px;margin:10px auto;background:#fff;border:1px solid #ded8d0;border-radius:8px;overflow:hidden}.pcmailhead{background:#f0f3f5;padding:15px 24px;color:#34445a;font-size:14px}.pcmailbody{padding:24px 32px;white-space:pre-line}.pcmailbody b{font-size:22px}.pccrm{background:#f0f3f6;border:1px solid #cbd5e2;border-radius:9px;overflow:hidden}.pccrmnav{background:#fff;border-bottom:3px solid #2374b8;padding:13px 20px;display:flex;gap:25px;align-items:center;color:#16325c;font-size:14px}.pccloud{font-size:17px;font-weight:800;color:#1666a5}.pccrmbody{padding:21px;color:#18314c}.pccrm .pcpanel{padding:18px;border-color:#d6dee8}.pccrm h2,.pccrm h3{font-family:system-ui,sans-serif}.pccrm table td,.pccrm table th{padding:10px 8px}.pccrm .pcbtn{background:#1769aa}.pcflag{display:inline-block;font-size:12px;background:#e9f2eb;color:#276345;padding:4px 8px;border-radius:4px}.pcsearch{background:#fff;max-width:900px;margin:auto;border-radius:9px;padding:24px 40px 34px}.pcsearchinput{border:1px solid #d5d5d5;border-radius:32px;padding:14px 24px;font-size:19px;margin:12px 0 24px;color:#343434}.pcresult{border-top:1px solid #e4e4e4;padding:17px 0}.pcresult button{background:none;border:0;color:#164a9b;font-size:22px;padding:0;text-align:left}.pcresult p{font-size:15px;color:#4b5158}.pcnotice{padding:12px 16px;background:#f5eadc;border-left:4px solid #b84b20;margin:12px 0;font-size:14px}.pcnext{margin-top:15px}.pcitem{display:flex;align-items:center;gap:12px;border-bottom:1px solid #e6e9ed;padding:9px 0}.pcitem:last-child{border-bottom:0}.pctick{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#e3f2e8;color:#257144;font-weight:700;flex:none}.pcmetric{padding:15px;border-radius:7px;background:#fff;border:1px solid #e2dcd4}.pcmetric b{font:600 28px Georgia,serif;color:#b84b20}.pcsource{font-size:12px;color:#746b61}.pcendgrid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.pcerror{color:#a31f17;font-weight:600}.pcmobile{display:none}@media(max-width:850px){.pcstage{padding:18px}.pcgrid,.pcsitehero,.pcgrid3{grid-template-columns:1fr}.pcbar{padding:0 15px}.pcbar .context{display:none}.pcart{min-height:170px}.pcfoot{padding:10px}.pcfoot .hint{display:none}}
+
+
+.pcbody{display:flex;flex:1;min-height:0}.pcguide{width:230px;flex:none;background:#fff;border-right:1px solid #ddd5ca;padding:15px 12px;overflow:auto}.pcguide h3{font-size:14px;margin:0 0 4px}.pcguide p{margin:0 0 10px;font-size:12px}.pcgprogress{font-size:12px;font-weight:700;color:#65584a;margin:8px 0}.pcgstep{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:transparent;border:0;border-radius:6px;padding:7px 6px;color:#5a5148;font-size:13px!important;line-height:1.25}.pcgstep.current{background:#fae9df;color:#9b401c;font-weight:700}.pcgstep.done{color:#276345}.pcgstep.done:hover{background:#ecf4ed}.pcgstep.future{color:#9a938b}.pcgstep:disabled{cursor:default!important}.pcgcheck{display:grid;place-items:center;width:23px;height:23px;border:1px solid #d4ccc2;border-radius:50%;flex:none;font-size:11px;font-weight:700}.pcgstep.done .pcgcheck{background:#287649;color:white;border-color:#287649}.pcgstep.current .pcgcheck{background:#b84b20;color:white;border-color:#b84b20}.pcgstep small{display:block;font-size:10px;margin-top:1px}.pcghint{background:#f7f0e8;color:#554333;padding:10px;border-radius:6px;font-size:12px;margin:12px 0 8px}.pcstage{min-width:0;padding:20px 28px}.pctrans{float:right;background:white;border:1px solid #cbd4dc;color:#23466d;border-radius:5px;padding:3px 8px;font-size:12px!important}.pclink{color:#1769aa;border:0;background:transparent;text-decoration:underline;padding:0;font-weight:700!important;text-align:left}.pcbar .right button:hover,.pcfoot button:not(:disabled):hover,.pcbtn:hover{filter:brightness(.94)}.pcbtn:focus-visible,.pcfoot button:focus-visible,.pcgstep:focus-visible,.pclink:focus-visible{outline:3px solid #e9a765;outline-offset:2px}.pcmailhead{display:flow-root}.pcform{padding:16px}.pcform input:not([type=checkbox]),.pcform select{margin-bottom:7px}.pcstage h1{font-size:clamp(27px,3vw,46px)}@media(max-width:1000px){.pcguide{width:180px}.pcstage{padding:16px}.pcbar{padding:0 16px;gap:8px}.pcbar .right{gap:5px}.pcbar .right button{padding:5px 8px;font-size:12px}.pcsitehero{padding:22px}.pcpanel{padding:14px}}@media(max-width:720px){.pcguide{width:140px;padding:8px}.pcgstep{font-size:11px!important}.pcbar strong{font-size:10px}.pcfoot .primary{font-size:12px}.pcbar .context{display:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="fireG" cx="50%" cy="90%" r="85%"><stop offset="0" stop-color="#ffe29a"/><stop offset=".3" stop-color="#f59a35"/><stop offset=".62" stop-color="#b8411a"/><stop offset="1" stop-color="#241410"/></radialGradient>
+<linearGradient id="steel" x1="0" x2="1"><stop offset="0" stop-color="#2b2724"/><stop offset=".5" stop-color="#3b3632"/><stop offset="1" stop-color="#24201d"/></linearGradient>
+</defs></svg>
+<script>
+/* ================= Daten ================= */
+const PARTNERS={
+ bianchi:{key:'bianchi',name:'Bianchi Ofenbau SA',contact:'Marco Bianchi',first:'Marco',email:'marco@bianchi-ofenbau.ch',city:'Locarno',plz:'6600',country:'CH',lang:'it',cur:'CHF',pl:'CH-B',erp:'CH-0042',owner:'Giulia Rossi',deputy:'Luca Ferrari'},
+ atelier:{key:'atelier',name:'Atelier du Feu SARL',contact:'Claire Moreau',first:'Claire',email:'claire@atelierdufeu.fr',city:'Paris',plz:'75011',country:'FR',lang:'fr',cur:'EUR',pl:'EU-B',erp:'FR-0117',owner:'Julien Martin',deputy:'Anna Weber'}
+};
+const PRODUCTS=[
+ {id:'ALP-80',v:0,name:{de:'Alpin 80',it:'Alpin 80',fr:'Alpin 80'},type:{de:'Kaminofen',it:'Stufa a legna',fr:'Poêle à bois'},kw:'6 kW',uvp:{CHF:4180},price:{CHF:2840},stock:14},
+ {id:'LAG-45',v:1,name:{de:'Lago 45',it:'Lago 45',fr:'Lago 45'},type:{de:'Kaminofen',it:'Stufa a legna',fr:'Poêle à bois'},kw:'5 kW',uvp:{CHF:3350},price:{CHF:2280},stock:9},
+ {id:'ROC-60',v:2,name:{de:'Rocca 60',it:'Rocca 60',fr:'Rocca 60'},type:{de:'Kamineinsatz',it:'Inserto per camino',fr:'Insert de cheminée'},kw:'8 kW',uvp:{CHF:4790},price:{CHF:3260},stock:6},
+ {id:'ET-G80',v:3,name:{de:'Ersatzscheibe A80',it:'Vetro di ricambio A80',fr:'Vitre de rechange A80'},type:{de:'Ersatzteil',it:'Ricambio',fr:'Pièce détachée'},kw:'',uvp:{CHF:270},price:{CHF:186},stock:42},
+ {id:'SC-SET',v:4,name:{de:'Saisoncheck-Set',it:'Set controllo stagionale',fr:'Kit contrôle saisonnier'},type:{de:'Wartung',it:'Manutenzione',fr:'Entretien'},kw:'',uvp:{CHF:95},price:{CHF:64},stock:120},
+ {id:'DS-80',v:4,name:{de:'Dichtungsset A80',it:'Set guarnizioni A80',fr:'Kit joints A80'},type:{de:'Ersatzteil',it:'Ricambio',fr:'Pièce détachée'},kw:'',uvp:{CHF:58},price:{CHF:39},stock:75}
+];
+const PROD=Object.fromEntries(PRODUCTS.map(p=>[p.id,p]));
+const COUNTRY={CH:{de:'Schweiz',it:'Svizzera',fr:'Suisse'},DE:{de:'Deutschland',it:'Germania',fr:'Allemagne'},FR:{de:'Frankreich',it:'Francia',fr:'France'}};
+const LANGNAME={de:'Deutsch',it:'Italienisch',fr:'Französisch'};
+const SYS={WEB:['Website','#8a6440'],CRM:['CRM','#2b5f8a'],ERP:['ERP','#5a5f63'],PORTAL:['Portal','#c8501e'],MKT:['Marketing','#7b4fa0'],MAIL:['E-Mail','#3f7a6b'],KI:['KI','#8a5fb8']};
+
+/* ================= Texte ================= */
+const TW={
+de:{home:'Für Ihr Zuhause',partner:'Für Fachpartner',login:'Partner-Login',eyebrow:'Heizsaison 2026',h1:'Wärme, die bleibt.',sub:'Lassen Sie Ihren Ofen vor dem ersten kalten Abend prüfen – von einem Caleira-Fachpartner in Ihrer Nähe.',cta1:'Fachpartner finden',cta2:'Modelle entdecken',models:'Unsere Modelle',atPartner:'Beim Fachpartner ansehen',guideT:'Ratgeber: Ofen fit für den Winter',guide:['Dichtungen und Scheibe prüfen lassen','Kamin vom Kaminfeger reinigen lassen','Trockenes Holz bereitlegen (unter 20 % Restfeuchte)'],finderT:'Fachpartner in Ihrer Nähe',plz:'PLZ oder Ort',search:'Suchen',request:'Anfrage senden',reqT:'Anfrage an',name:'Name',email:'E-Mail',topic:'Anliegen',topics:['Saisoncheck','Neuer Ofen','Kamineinsatz'],consent:'Ich bin einverstanden, dass meine Angaben an diesen Fachpartner weitergegeben werden.',send:'Senden',reqOk:'Danke! Der Fachpartner meldet sich bei Ihnen.',noShop:'Caleira verkauft ausschliesslich über Fachpartner.',pEyebrow:'Für Fachpartner',pH1:'Werden Sie Caleira-Fachpartner.',pSub:'Schweizer Öfen, faire Partnerpreise und Anfragen von Endkunden aus Ihrer Region.',ben:[['Anfragen aus Ihrer Region','Endkunden finden Sie über unsere Händlersuche.'],['Ihr Partnerportal · Stufe 3','Ihre Preise, Bestellungen und Servicefälle an einem Ort.'],['In Ihrer Sprache','Eine feste Ansprechperson auf Deutsch, Italienisch oder Französisch.']],formT:'Partner werden',company:'Firma',person:'Vorname und Name',city:'PLZ und Ort',country:'Land',type:'Betriebsart',types:['Ofenbauer','Kaminbauer','Fachhandel ohne Montage'],showroom:'Ausstellung vorhanden',cert:'Eidg. Fachausweis / Meister (Montage)',interest:'Interesse',ints:['Kaminöfen','Kamineinsätze','Ersatzteile'],submit:'Anfrage senden',ok:'Danke! Ihre Anfrage ist eingegangen. Unser Ziel ist eine persönliche Rückmeldung innerhalb eines Arbeitstags.',dup:'Diese Anfrage kennen wir bereits. Wir haben sie Ihrer bestehenden Anfrage zugeordnet.',required:'Bitte alle Pflichtfelder ausfüllen.',none:'Kein Fachpartner gefunden. Versuchen Sie z. B. 6600 Locarno.'},
+it:{home:'Per la vostra casa',partner:'Per i partner',login:'Login partner',eyebrow:'Stagione di riscaldamento 2026',h1:'Un calore che resta.',sub:'Fate controllare la vostra stufa prima della prima sera fredda – da un partner Caleira vicino a voi.',cta1:'Trova un partner',cta2:'Scopri i modelli',models:'I nostri modelli',atPartner:'Vedere presso il partner',guideT:'Guida: stufa pronta per l’inverno',guide:['Far controllare guarnizioni e vetro','Far pulire il camino dallo spazzacamino','Preparare legna secca (umidità sotto il 20 %)'],finderT:'Partner vicino a voi',plz:'NPA o località',search:'Cerca',request:'Invia richiesta',reqT:'Richiesta a',name:'Nome',email:'E-mail',topic:'Motivo',topics:['Controllo stagionale','Nuova stufa','Inserto per camino'],consent:'Acconsento che i miei dati vengano trasmessi a questo partner.',send:'Invia',reqOk:'Grazie! Il partner vi contatterà.',noShop:'Caleira vende esclusivamente tramite partner specializzati.',pEyebrow:'Per i partner',pH1:'Diventate partner Caleira.',pSub:'Stufe svizzere, prezzi partner equi e richieste di clienti finali della vostra regione.',ben:[['Richieste dalla vostra regione','I clienti vi trovano tramite la nostra ricerca partner.'],['Il vostro portale · fase 3','Prezzi, ordini e casi di assistenza in un unico posto.'],['Nella vostra lingua','Un referente fisso in italiano, tedesco o francese.']],formT:'Diventa partner',company:'Azienda',person:'Nome e cognome',city:'NPA e località',country:'Paese',type:'Tipo di attività',types:['Costruttore di stufe','Costruttore di camini','Commercio senza montaggio'],showroom:'Showroom disponibile',cert:'Attestato federale / maestria (montaggio)',interest:'Interesse',ints:['Stufe a legna','Inserti per camino','Ricambi'],submit:'Invia richiesta',ok:'Grazie! La vostra richiesta è arrivata. Il nostro obiettivo è contattarvi personalmente entro un giorno lavorativo.',dup:'Conosciamo già questa richiesta. L’abbiamo collegata a quella esistente.',required:'Compilate tutti i campi obbligatori.',none:'Nessun partner trovato. Provate p. es. 6600 Locarno.'},
+fr:{home:'Pour votre maison',partner:'Pour les partenaires',login:'Connexion partenaire',eyebrow:'Saison de chauffe 2026',h1:'Une chaleur qui dure.',sub:'Faites contrôler votre poêle avant la première soirée froide – par un partenaire Caleira près de chez vous.',cta1:'Trouver un partenaire',cta2:'Découvrir les modèles',models:'Nos modèles',atPartner:'Voir chez un partenaire',guideT:'Guide : un poêle prêt pour l’hiver',guide:['Faire contrôler joints et vitre','Faire ramoner le conduit','Préparer du bois sec (humidité inférieure à 20 %)'],finderT:'Partenaires près de chez vous',plz:'Code postal ou ville',search:'Rechercher',request:'Envoyer une demande',reqT:'Demande à',name:'Nom',email:'E-mail',topic:'Motif',topics:['Contrôle saisonnier','Nouveau poêle','Insert de cheminée'],consent:'J’accepte que mes données soient transmises à ce partenaire.',send:'Envoyer',reqOk:'Merci ! Le partenaire vous contactera.',noShop:'Caleira vend exclusivement via ses partenaires spécialisés.',pEyebrow:'Pour les partenaires',pH1:'Devenez partenaire Caleira.',pSub:'Des poêles suisses, des prix partenaires équitables et des demandes de clients finaux de votre région.',ben:[['Des demandes de votre région','Les clients vous trouvent via notre recherche de partenaires.'],['Votre portail · phase 3','Vos prix, commandes et dossiers SAV au même endroit.'],['Dans votre langue','Un interlocuteur attitré en français, allemand ou italien.']],formT:'Devenir partenaire',company:'Entreprise',person:'Prénom et nom',city:'Code postal et ville',country:'Pays',type:'Type d’activité',types:['Poêlier','Fumiste','Commerce sans pose'],showroom:'Showroom disponible',cert:'Brevet / maîtrise (pose)',interest:'Intérêt',ints:['Poêles à bois','Inserts','Pièces détachées'],submit:'Envoyer la demande',ok:'Merci ! Votre demande a bien été reçue. Notre objectif est de vous contacter personnellement sous un jour ouvré.',dup:'Nous connaissons déjà cette demande. Nous l’avons rattachée à la demande existante.',required:'Merci de remplir tous les champs obligatoires.',none:'Aucun partenaire trouvé. Essayez p. ex. 6600 Locarno.'}
+};
+const TP={
+de:{home:'Übersicht',catalog:'Katalog',cart:'Warenkorb',orders:'Bestellungen',service:'Service',welcome:'Willkommen',yourPrice:'Ihr Preis',uvp:'UVP',refPrice:'Referenzpreis',fxNote:'Kurs fix für',stock:'an Lager',add:'Hinzufügen',checkout:'Verbindlich bestellen',total:'Total',excl:'exkl. MWST',empty:'Ihr Warenkorb ist leer.',ref:'Ihre Referenz',delivery:'Lieferadresse',contact:'Ihre Ansprechperson',logout:'Abmelden',openOrders:'Offene Bestellungen',openCases:'Offene Servicefälle',requests:'Endkunden-Anfragen',pending:'Ihre Bestellung ist eingegangen. Die Bestätigung folgt automatisch – Sie müssen nichts tun.',resend:'Erneut senden',priceNote:'Preisliste',campaign:'Heizsaison 2026: Ausstellung und Lager jetzt vorbereiten',toCatalog:'Zum Katalog',needs:'Caleira benötigt noch',photo:'Foto des Schadens',serial:'Seriennummer',upload:'Foto hochladen',sendInfo:'Angaben senden',newCase:'Servicefall melden',order:'Bestellung',desc:'Beschreibung',urgent:'Endkunde ohne Wärme',submitCase:'Fall melden',photoReq:'Foto ist ein Pflichtfeld.',noOrders:'Noch keine Bestellungen.',noCases:'Keine Servicefälle.',qty:'Menge',product:'Produkt',login:'Anmelden',pick:'Bitte wählen',reqs:'Weitergeleitete Anfragen aus Ihrer Region',fromWeb:'über caleira.ch',
+ st:{sent:'Übermittelt',pending:'In Übertragung',confirmed:'Bestätigt',picking:'Kommissioniert',shipped:'Versandt',delivered:'Geliefert'},
+ cs:{new:'Eingegangen',waiting:'Angaben fehlen',complete:'In Prüfung',progress:'In Bearbeitung',escalated:'Priorität hoch',solved:'Gelöst',closed:'Abgeschlossen'}},
+it:{home:'Panoramica',catalog:'Catalogo',cart:'Carrello',orders:'Ordini',service:'Assistenza',welcome:'Benvenuto',yourPrice:'Il vostro prezzo',uvp:'Prezzo consigliato',refPrice:'Prezzo di riferimento',fxNote:'Cambio fisso per',stock:'in magazzino',add:'Aggiungi',checkout:'Ordina in modo vincolante',total:'Totale',excl:'IVA esclusa',empty:'Il carrello è vuoto.',ref:'Vostro riferimento',delivery:'Indirizzo di consegna',contact:'Il vostro referente',logout:'Esci',openOrders:'Ordini aperti',openCases:'Casi di assistenza aperti',requests:'Richieste clienti',pending:'Il vostro ordine è arrivato. La conferma segue automaticamente – non dovete fare nulla.',resend:'Invia di nuovo',priceNote:'Listino',campaign:'Stagione 2026: preparate ora esposizione e magazzino',toCatalog:'Al catalogo',needs:'Caleira ha ancora bisogno di',photo:'Foto del danno',serial:'Numero di serie',upload:'Carica foto',sendInfo:'Invia dati',newCase:'Segnala un caso',order:'Ordine',desc:'Descrizione',urgent:'Cliente senza riscaldamento',submitCase:'Segnala',photoReq:'La foto è obbligatoria.',noOrders:'Ancora nessun ordine.',noCases:'Nessun caso di assistenza.',qty:'Quantità',product:'Prodotto',login:'Accedi',pick:'Selezionare',reqs:'Richieste inoltrate dalla vostra regione',fromWeb:'tramite caleira.ch',
+ st:{sent:'Inviato',pending:'In trasmissione',confirmed:'Confermato',picking:'In preparazione',shipped:'Spedito',delivered:'Consegnato'},
+ cs:{new:'Ricevuto',waiting:'Dati mancanti',complete:'In verifica',progress:'In lavorazione',escalated:'Priorità alta',solved:'Risolto',closed:'Chiuso'}},
+fr:{home:'Aperçu',catalog:'Catalogue',cart:'Panier',orders:'Commandes',service:'SAV',welcome:'Bienvenue',yourPrice:'Votre prix',uvp:'Prix conseillé',refPrice:'Prix de référence',fxNote:'Taux fixe pour',stock:'en stock',add:'Ajouter',checkout:'Commander ferme',total:'Total',excl:'HT',empty:'Votre panier est vide.',ref:'Votre référence',delivery:'Adresse de livraison',contact:'Votre interlocuteur',logout:'Déconnexion',openOrders:'Commandes en cours',openCases:'Dossiers SAV ouverts',requests:'Demandes clients',pending:'Votre commande est bien reçue. La confirmation suit automatiquement – vous n’avez rien à faire.',resend:'Renvoyer',priceNote:'Liste de prix',campaign:'Saison 2026 : préparez dès maintenant showroom et stock',toCatalog:'Vers le catalogue',needs:'Caleira a encore besoin de',photo:'Photo du dommage',serial:'Numéro de série',upload:'Ajouter la photo',sendInfo:'Envoyer',newCase:'Déclarer un dossier',order:'Commande',desc:'Description',urgent:'Client sans chauffage',submitCase:'Déclarer',photoReq:'La photo est obligatoire.',noOrders:'Pas encore de commandes.',noCases:'Aucun dossier SAV.',qty:'Quantité',product:'Produit',login:'Se connecter',pick:'Choisir',reqs:'Demandes transmises de votre région',fromWeb:'via caleira.ch',
+ st:{sent:'Transmis',pending:'En transmission',confirmed:'Confirmé',picking:'En préparation',shipped:'Expédié',delivered:'Livré'},
+ cs:{new:'Reçu',waiting:'Informations manquantes',complete:'En vérification',progress:'En traitement',escalated:'Priorité haute',solved:'Résolu',closed:'Clôturé'}}
+};
+const ORDER_STEPS=['sent','confirmed','picking','shipped','delivered'];
+const CASE_DE={new:'Neu',waiting:'Angaben fehlen',complete:'Vollständig',progress:'In Bearbeitung',escalated:'Eskaliert',solved:'Gelöst',closed:'Geschlossen'};
+
+/* ================= Zustand ================= */
+function fresh(){return{view:'website',guide:true,chapter:0,phase:'März 2026',t:8*60,log:[],flowOpen:false,
+ web:{lang:'de',aud:'home',cms:false,sent:null,plz:'',reqTo:null,reqSent:false,hero:{},err:''},
+ lead:null,leadOpened:false,account:false,accStatus:null,opp:null,
+ crm:{tab:'home'},crmSeen:{lead:true,case:true},
+ mkt:{viewed:false,sent:false,opened:false,clicked:false,optout:false,orders:0,lang:'it'},
+ portal:{logged:false,partner:'bianchi',lang:'it',tab:'home',mode:'portal',cart:{},openMail:null,showDe:false,composing:false,err:'',caseErr:'',ref:'Ausstellung Saison 2026'},
+ inbox:[],endReqs:[],
+ erp:{online:true,failSim:false,seq:1058,queue:[]},
+ orders:[],kase:null,extraCases:[],aiCompare:false,
+ notes:[],pathSel:{},pathOpen:{},noteForm:false}}
+let S=fresh();
+let toastTimer=null;
+
+/* ================= Helfer ================= */
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=n=>new Intl.NumberFormat('de-CH',{maximumFractionDigits:0}).format(n);
+const money=(n,c)=>c+' '+num(n);
+// CHF ist Referenzpreis; Fremdwährung mit festem Kurs pro Quartal
+const FX={q:'Q4 2026',EUR:1.08};PRODUCTS.forEach(p=>{['price','uvp'].forEach(k=>{p[k].EUR=Math.round(p[k].CHF*FX.EUR)})});
+const DAYS=['Mo','Di','Mi','Do','Fr','Sa','So'];
+const stamp=()=>{const d=Math.floor(S.t/1440)%7,m=S.t%1440;return `${S.phase.split(' ')[0]} · ${DAYS[d]} ${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`};
+const adv=m=>{S.t+=m};
+const dur=m=>{const d=Math.floor(m/1440),h=Math.floor((m%1440)/60),mi=m%60;return [d?d+(d===1?' Tag':' Tage'):'',h?h+' h':'',(!d&&mi)?mi+' min':''].filter(Boolean).join(' ')||'0 min'};
+function setPhase(p){if(S.phase!==p){S.phase=p;S.t=8*60}}
+function addLog(from,to,text,o={}){adv(o.adv??2);S.log.unshift({at:stamp(),from,to,text,err:!!o.err,acc:!!o.acc})}
+function sysTag(k){const [n,c]=SYS[k];return `<span class="sys" style="background:${c}">${n}</span>`}
+function toast(m){S._toast=m}
+const tW=k=>TW[S.web.lang][k];
+const pp=()=>PARTNERS[S.portal.partner];
+const tP=k=>TP[S.portal.lang][k];
+const histVisible=()=>S.account&&S.phase!=='März 2026';
+const HIST={tx:'TX-4388',erp:'CH-1031',partner:'bianchi',items:{'ALP-80':2},cur:'CHF',total:5680,status:'delivered',date:'14.04.2026',ref:'Erstausstattung Ausstellung',hist:true};
+function partnerOrders(k){const list=S.orders.filter(o=>o.partner===k);if(k==='bianchi'&&histVisible())list.push(HIST);return list}
+function orderTotal(items,cur){return Object.entries(items).reduce((s,[id,q])=>s+PROD[id].price[cur]*q,0)}
+function itemsText(items,lang='de'){return Object.entries(items).map(([id,q])=>`${q} × ${PROD[id].name[lang]}`).join(', ')}
+
+/* ================= SVG ================= */
+function stove(v,w=110){
+ if(v===2)return `<svg viewBox="0 0 140 100" width="${w}"><rect x="6" y="8" width="128" height="84" rx="4" fill="#d9cfc4"/><rect x="18" y="18" width="104" height="64" rx="3" fill="url(#steel)"/><rect x="26" y="25" width="88" height="50" rx="2" fill="url(#fireG)"/><path d="M60 72c-8-10 2-18 0-28 10 8 14 16 10 28zM74 72c-4-8 2-12 2-20 7 7 8 13 4 20z" fill="#ffd27a" opacity=".85"/></svg>`;
+ if(v===1)return `<svg viewBox="0 0 100 130" width="${w*0.75}"><rect x="18" y="8" width="64" height="12" rx="4" fill="#2b2724"/><rect x="14" y="20" width="72" height="92" rx="34" fill="url(#steel)"/><ellipse cx="50" cy="62" rx="24" ry="28" fill="url(#fireG)"/><path d="M46 84c-7-9 1-16 0-25 9 7 12 15 8 25z" fill="#ffd27a" opacity=".85"/><rect x="30" y="112" width="40" height="10" rx="2" fill="#2b2724"/></svg>`;
+ if(v===3)return `<svg viewBox="0 0 120 100" width="${w*0.8}"><rect x="20" y="14" width="80" height="72" rx="6" fill="#d8e3ea" stroke="#9fb3c1" stroke-width="3"/><path d="M28 24l64 54M92 24L60 50" stroke="#fff" stroke-width="4" opacity=".7"/></svg>`;
+ if(v===4)return `<svg viewBox="0 0 120 100" width="${w*0.8}"><rect x="22" y="30" width="76" height="54" rx="6" fill="#c8501e"/><rect x="22" y="30" width="76" height="14" rx="6" fill="#a3400f"/><rect x="50" y="22" width="20" height="14" rx="3" fill="#2b2724"/><circle cx="60" cy="62" r="11" fill="#fff" opacity=".9"/><path d="M55 62l4 4 7-8" stroke="#c8501e" stroke-width="3" fill="none"/></svg>`;
+ return `<svg viewBox="0 0 100 150" width="${w*0.7}"><rect x="20" y="4" width="60" height="10" rx="3" fill="#2b2724"/><rect x="16" y="14" width="68" height="118" rx="5" fill="url(#steel)"/><rect x="24" y="26" width="52" height="66" rx="3" fill="url(#fireG)"/><path d="M44 88c-8-10 2-18 0-30 11 9 15 18 10 30zM56 88c-4-7 2-12 2-19 6 6 7 12 4 19z" fill="#ffd27a" opacity=".85"/><rect x="24" y="100" width="52" height="22" rx="2" fill="#24201d"/><rect x="26" y="132" width="10" height="12" fill="#2b2724"/><rect x="64" y="132" width="10" height="12" fill="#2b2724"/></svg>`}
+const FLAME=`<svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3-1-3 0-6 1-9z" fill="#ef8a2e"/><path d="M12 12c1 2 3 3 3 5a3 3 0 0 1-6 0c0-1 1-2 1-2 0 1 1 1 1 1 0-2 0-3 1-4z" fill="#ffd27a"/></svg>`;
+const GLASS=`<svg viewBox="0 0 160 110" width="150"><rect width="160" height="110" rx="8" fill="#3a2a22"/><rect x="22" y="12" width="116" height="86" rx="4" fill="#1e1612" stroke="#555" stroke-width="3"/><path d="M40 20l30 34-14 40M70 54l40-24M70 54l24 38M70 54l-30 12" stroke="#e8eef2" stroke-width="2" fill="none"/><text x="80" y="106" fill="#bbb" font-size="7" text-anchor="middle" font-family="Inter">IMG_2231.jpg · Alpin 80 · Ascona</text></svg>`;
+
+/* ================= Mails ================= */
+function mailHeiz(lang){
+ if(lang==='fr')return{subj:'Claire, la saison de chauffe commence dans 8 semaines',body:'Bonjour Claire,\n\nla saison de chauffe commence dans huit semaines et vos clients vous appelleront tous en même temps. Trois choses qui vous font gagner du temps maintenant :\n\n• Renouveler votre showroom – Alpin 80 et Rocca 60 sont disponibles en stock.\n• Commander les kits de contrôle saisonnier pour vos clients d’entretien.\n• Stocker vitres de rechange et joints.\n\nNouveau : le guide « Un poêle prêt pour l’hiver » pour votre site – gratuit.',cta:'Commander sur le portail partenaire',sign:'Vous préférez en parler ? Julien Martin vous conseille volontiers.\n\nCordialement\nL’équipe partenaires Caleira',unsub:'Se désinscrire · Préférences'};
+ if(lang==='it')return{subj:'Marco, tra 8 settimane inizia la stagione del riscaldamento',body:'Buongiorno Marco,\n\ntra otto settimane inizia la stagione del riscaldamento e i vostri clienti chiameranno tutti nello stesso momento. Tre cose che ora vi fanno risparmiare tempo:\n\n• Rinnovare l’esposizione – Alpin 80 e Rocca 60 sono disponibili a magazzino.\n• Ordinare i set di controllo stagionale per i vostri clienti di manutenzione.\n• Tenere in magazzino vetri di ricambio e guarnizioni.\n\nNovità: la guida «Stufa pronta per l’inverno» per il vostro sito – gratuita.',cta:'Ordina nel portale partner',sign:'Preferite parlarne? Giulia Rossi vi consiglia volentieri.\n\nCordiali saluti\nIl team partner Caleira',unsub:'Disiscriversi · Preferenze'};
+ return{subj:'Marco, in 8 Wochen beginnt die Heizsaison',body:'Guten Tag Marco\n\nIn acht Wochen beginnt die Heizsaison, und Ihre Kundinnen und Kunden melden sich dann alle gleichzeitig. Drei Dinge, die jetzt Zeit sparen:\n\n• Ausstellung auffrischen – Alpin 80 und Rocca 60 sind ab Lager lieferbar.\n• Saisoncheck-Sets für Ihre Wartungskunden vorbestellen.\n• Ersatzscheiben und Dichtungen an Lager legen.\n\nNeu: der Ratgeber «Ofen fit für den Winter» für Ihre Website – kostenlos.',cta:'Im Partnerportal bestellen',sign:'Lieber persönlich? Giulia Rossi berät Sie gerne.\n\nFreundliche Grüsse\nIhr Caleira-Partnerteam',unsub:'Abmelden · Präferenzen'}}
+function pushMail(m){S.inbox.unshift({id:'m'+(S.inbox.length+1)+'-'+S.t,read:false,at:stamp(),...m})}
+
+/* ================= Leitfaden ================= */
+const CH=[
+{t:'Partnergewinnung',r:'R1 · R2 · R7 MVP / R6 Stufe 2',ff:()=>{},steps:[
+ {t:'Website auf Italienisch, «Per i partner»',h:'Marco sucht einen neuen Lieferanten und findet die Seite in seiner Sprache.',go:{view:'website',aud:'partner',lang:'it'},d:()=>!!S.lead||(S.web.lang==='it'&&S.web.aud==='partner')},
+ {t:'Formular «Partner werden» absenden',h:'«Beispieldaten Marco» füllt das Formular.',go:{view:'website',aud:'partner',lang:'it',anchor:'pform'},d:()=>!!S.lead},
+ {t:'Ausnahme: nochmals senden → Dublette',h:'Kein zweiter Datensatz.',opt:1,go:{view:'website',aud:'partner',lang:'it',anchor:'pform'},d:()=>S.lead&&S.lead.dups>0},
+ {t:'CRM: Lead öffnen',h:'Quelle, Sprache und Dublettenprüfung sind sofort sichtbar. Der Soll-Verlauf oben zeigt alle Phasen bis zur Erstbestellung.',go:{view:'crm',tab:'lead'},d:()=>S.leadOpened},
+ {t:'Kriterien prüfen, qualifizieren',h:'Fünf Kriterien, der Mensch bestätigt.',go:{view:'crm',tab:'lead'},d:()=>S.lead&&S.lead.status>=1},
+ {t:'Nach Region zuweisen',h:'PLZ 6600 → Standort Locarno → Giulia Rossi.',go:{view:'crm',tab:'lead'},d:()=>S.lead&&S.lead.status>=2},
+ {t:'Ausnahme: Giulia abwesend → Vertretung',h:'Luca Ferrari übernimmt, die Frist läuft weiter.',opt:1,go:{view:'crm',tab:'lead'},d:()=>S.lead&&S.lead.absent},
+ {t:'Erste persönliche Antwort',h:'Case-Basis: 4 Arbeitstage im Median; Demo-Zeit unter 2 Stunden (simuliert).',go:{view:'crm',tab:'lead'},d:()=>S.lead&&S.lead.status>=3},
+ {t:'Umwandeln, freigeben, ERP-Nummer',h:'Das ERP vergibt die Partnernummer und bleibt führend.',go:{view:'crm',tab:'lead'},d:()=>S.account},
+ {t:'Partnerübersicht zeigen',h:'Kontakte, Zuständigkeit, Bestellungen, Fälle an einem Ort (R1).',go:{view:'crm',tab:'account'},d:()=>S._accSeen},
+ {t:'Notiz beim Partner erfassen',h:'Besonderheiten als Kachel festhalten. Angeheftetes erscheint auch im Lead und im Servicefall.',opt:1,go:{view:'crm',tab:'account'},d:()=>S._noteAdded}
+]},
+{t:'Heizsaison-Journey',r:'R3 · Stufe 2',ff:()=>ffTo(1),steps:[
+ {t:'Segment, Auslöser, Stoppregeln',h:'Aktive Partner ohne Bestellung seit 90 Tagen, 8 Wochen vor Saisonstart.',go:{view:'marketing'},d:()=>S.mkt.viewed},
+ {t:'Journey auslösen',h:'Jeder Partner erhält die Mail in seiner Sprache.',go:{view:'marketing'},d:()=>S.mkt.sent},
+ {t:'Marcos Postfach: Mail öffnen',h:'Original Italienisch, Übersetzung per Klick.',go:{view:'portal',mode:'mail'},d:()=>S.mkt.opened},
+ {t:'Ausnahme: Abmeldung stoppt die Journey',h:'Danach «Abmeldung zurücknehmen».',opt:1,go:{view:'marketing'},d:()=>S._optoutShown}
+]},
+{t:'Bestellung',r:'R4 · Stufe 3',ff:()=>ffTo(2),steps:[
+ {t:'Link in der Mail → Portal',h:'Marco ist direkt angemeldet.',go:{view:'portal',mode:'mail'},d:()=>S.mkt.clicked||S.orders.some(o=>o.partner==='bianchi')},
+ {t:'Katalog: Partnerpreis, Warenkorb',h:'Preisliste CH-B aus dem ERP, in CHF. Tipp: 2 × Alpin 80.',go:{view:'portal',tab:'catalog'},d:()=>Object.keys(S.portal.cart).length>0||S.orders.length>0},
+ {t:'Ausnahme vorbereiten: ERP-Ausfall',h:'Im ERP-Tab «Ausfall simulieren».',go:{view:'erp'},d:()=>S.erp.failSim},
+ {t:'Bestellung abschliessen',h:'Marco bekommt trotzdem eine klare Rückmeldung.',go:{view:'portal',tab:'cart'},d:()=>S.orders.length>0},
+ {t:'ERP verbinden, erneut übertragen',h:'Gleiche Transaktions-ID, also kein Doppelauftrag.',go:{view:'erp'},d:()=>S.orders.some(o=>ORDER_STEPS.indexOf(o.status)>=1)},
+ {t:'Status bis «Geliefert»',h:'Marco sieht jeden Schritt im Portal.',go:{view:'erp'},d:()=>S.orders.some(o=>o.status==='delivered')}
+]},
+{t:'Servicefall mit KI',r:'R5 MVP · R8 Pilot',ff:()=>ffTo(3),steps:[
+ {t:'Marco schreibt eine E-Mail',h:'Ohne Bestellnummer, ohne Foto. Wie heute oft.',go:{view:'portal',mode:'mail'},d:()=>!!S.kase},
+ {t:'CRM: Fall automatisch angelegt',h:'Die KI (Pilot) hat vorausgefüllt, die Rückfrage mit Link ist schon raus. Im Service musste niemand etwas tun.',go:{view:'crm',tab:'case'},d:()=>S.kase&&S._caseOpened},
+ {t:'Marcos Postfach: Antwort mit Link',h:'Fallnummer und Link zum vorausgefüllten Formular, auf Italienisch.',go:{view:'portal',mode:'mail'},d:()=>S.kase&&(S.inbox.some(m=>m.kind==='req'&&m.read)||S.kase.photo)},
+ {t:'Formular: Bestellung prüfen, zwei Fotos ergänzen',h:'Marco bestätigt den KI-Vorschlag und lädt Foto vom Schaden und vom Typenschild hoch. Damit ist der Fall vollständig.',go:{view:'portal',mode:'form'},d:()=>S.kase&&S.kase.photo},
+ {t:'Automatisch zugewiesen, Bearbeitung starten',h:'Regel: Kaminöfen, Region Süd → Service Chur, Sofia Keller. Marco bekommt eine Status-Mail.',go:{view:'crm',tab:'case'},d:()=>S.kase&&['progress','escalated','solved','closed'].includes(S.kase.status)},
+ {t:'Ausnahme: Eskalation',h:'Endkunde ohne Wärme → Serviceleitung, Antwort noch am selben Tag.',go:{view:'crm',tab:'case'},d:()=>S.kase&&S.kase.escalated},
+ {t:'Lösen, informieren, abschliessen',h:'Sofia prüft die Garantie, erfasst den Ersatzteilauftrag im ERP und informiert Marco.',go:{view:'crm',tab:'case'},d:()=>S.kase&&S.kase.status==='closed'}
+]}];
+function chapState(i){const st=CH[i].steps,req=st.filter(s=>!s.opt);const done=req.filter(s=>s.d()).length;return{done,total:req.length,all:done===req.length}}
+
+/* ================= Aktionen: Kapitel 1 ================= */
+const MARCO={company:'Bianchi Ofenbau SA',person:'Marco Bianchi',email:'marco@bianchi-ofenbau.ch',city:'6600 Locarno',country:'CH',type:'0',showroom:'on',cert:'on',interest:['0','1','2']};
+function submitLead(d,lang){
+ const email=(d.email||'').trim().toLowerCase();
+ if(S.account&&S.lead?.email===email){S.web.sent='dup';return}
+ if(S.lead&&S.lead.email===email){S.lead.dups++;S.lead.log.unshift({at:stamp(),t:'Erneute Anfrage über Website – Dublette erkannt (gleiche E-Mail), zusammengeführt'});addLog('WEB','CRM','Partneranfrage erneut eingegangen → Dublette erkannt (gleiche E-Mail). Kein zweiter Lead, Eingang zusammengeführt.');S.web.sent='dup';S.crmSeen.lead=false;return}
+ const plz=(d.city||'').trim().split(/\s+/)[0];
+ const norm=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+ const existingEmail=Object.values(PARTNERS).find(r=>r.key!=='bianchi'&&String(r.email||'').trim().toLowerCase()===email);
+ const existing=[...SEED_LEADS,...SEED_ACC].find(r=>norm(r[0])===norm(d.company)||norm(r[0]).replace(/ag$|sa$|gmbh$|sarl$/,'')===norm(d.company).replace(/ag$|sa$|gmbh$|sarl$/,'') );
+ if(existingEmail||existing||(S.lead&&norm(S.lead.company)===norm(d.company)&&S.lead.plz===plz)){S.web.sent='review';S.web.err='Möglicher Treffer im Beispielbestand: manuelle Prüfung erforderlich. Kein neuer Datensatz.';addLog('WEB','CRM','Mögliche Dublette → manuelle Prüfung, keine automatische Neuanlage');return}
+ S.lead={id:'L-2041',company:d.company,person:d.person,email,city:d.city,plz,country:d.country,type:+d.type,showroom:!!d.showroom,cert:!!d.cert,interest:(d.interest||[]).map(Number),lang,source:'Website · Formular «Partner werden»',created:S.t,status:0,owner:null,absent:false,task:null,firstResp:null,dups:0,log:[]};
+ addLog('WEB','CRM',`Partneranfrage → Lead ${S.lead.id} angelegt · Quelle Website · Sprache ${LANGNAME[lang]}`);
+ S.lead.log.unshift({at:stamp(),t:`Lead aus Website-Formular angelegt (Sprache ${LANGNAME[lang]}). Dublettenprüfung: kein Treffer in CRM und ERP-Partnerstamm.`});
+ S.web.sent='ok';S.crmSeen.lead=false}
+function criteria(l){const south=/^6/.test(l.plz)&&l.country==='CH';return[
+ {t:'Fachbetrieb mit Montage',ok:l.type<=1,d:TW.de.types[l.type]||''},
+ {t:'Fachausweis / Meister vorhanden',ok:l.cert,d:l.cert?'gemäss Angabe, Nachweis im Erstgespräch':'fehlt'},
+ {t:'Ausstellung vorhanden',ok:l.showroom,d:l.showroom?'ja':'nein'},
+ {t:'Region frei (Gebietsschutz 20 km)',ok:!(/lugano|chur|winterthur|hamburg|paris/i.test(l.city)),d:/lugano|chur|winterthur|hamburg|paris/i.test(l.city)?'Beispielhafter Gebietskonflikt: bestehender Partner im Ort – manuell prüfen':south?'Camini Lugano, simulierte Distanz 38 km':'Kein Konflikt im Beispielbestand; manuell prüfen'},
+ {t:'Interesse an Öfen oder Einsätzen',ok:l.interest.includes(0)||l.interest.includes(1),d:l.interest.map(i=>TW.de.ints[i]).join(', ')}]}
+function rule(l){if(l.country==='DE')return{site:'Hamburg',owner:'Jan Petersen'};if(l.country==='FR')return{site:'Paris',owner:'Julien Martin'};if(/^6/.test(l.plz))return{site:'Locarno',owner:'Giulia Rossi',deputy:'Luca Ferrari'};return{site:'Chur',owner:'Nina Brunner'}}
+function leadQualify(){const l=S.lead;if(!l||l.status>=1||l.rejected)return;const sc=criteria(l).filter(c=>c.ok).length;l.score=sc;l.status=sc<3?0:1;l.rejected=sc<3;l.log.unshift({at:stamp(),t:`Qualifiziert: ${sc}/5 Kriterien erfüllt → ${sc>=4?'A-Lead':sc===3?'B-Lead':'nicht qualifiziert'} (bestätigt durch Vertriebsinnendienst)`});addLog('CRM','CRM',`Lead ${l.id} qualifiziert (${sc}/5 Kriterien)`)}
+function leadAssign(){const l=S.lead;if(!l||l.status<1||l.status>=2||l.rejected)return;const r=rule(l);l.site=r.site;l.mainOwner=r.owner;l.deputy=r.deputy;l.owner=(l.absent&&r.deputy)?r.deputy:r.owner;l.status=2;l.due='nächster Arbeitstag, Eingangszeit';l.log.unshift({at:stamp(),t:`Zuweisung nach Regel: PLZ ${l.plz} → Standort ${r.site} → ${l.owner}. Frist erste persönliche Antwort: 1 Arbeitstag.`});addLog('CRM','MAIL',`Lead zugewiesen an ${l.owner} (Standort ${r.site}) · Benachrichtigung und Aufgabe erstellt`)}
+function leadAbsent(){const l=S.lead;if(!l)return;l.absent=!l.absent;const r=rule(l);
+ if(l.absent){if(l.status>=2&&r.deputy){l.owner=r.deputy;l.log.unshift({at:stamp(),t:`Giulia Rossi abwesend (Ferien bis Fr) → Vertretungsregel: Lead und offene Aufgabe an ${r.deputy}. Frist unverändert.`});addLog('CRM','MAIL',`Abwesenheit erkannt → Vertretung ${r.deputy} übernimmt Lead ${l.id}`)}else{l.log.unshift({at:stamp(),t:'Abwesenheit Giulia Rossi hinterlegt – Zuweisung geht an die Stellvertretung.'})}}
+ else{if(l.status>=2&&l.mainOwner)l.owner=l.mainOwner;l.log.unshift({at:stamp(),t:'Abwesenheit beendet.'})}}
+function leadTask(){const l=S.lead;if(!l||l.status<2||l.status>=3)return;adv(95);l.firstResp=S.t-l.created;l.task='Erstgespräch Mi 10:00 · vor Ort in Locarno';l.status=3;l.log.unshift({at:stamp(),t:`${l.owner} ruft an, Erstgespräch vereinbart, Bestätigung per Mail auf Italienisch. Erste persönliche Antwort nach ${dur(l.firstResp)}.`});addLog('CRM','MAIL',`Erste persönliche Antwort an ${l.person} nach ${dur(l.firstResp)} · Termin Erstgespräch`);
+ noteSeed('Erreichbarkeit',`${l.person.split(' ')[0]} am besten vormittags anrufen, nachmittags ist er meist auf Montage. Schriftlich immer auf ${LANGNAME[l.lang]}.`,true,l.owner,'Lead '+l.id)}
+function leadConvert(){const l=S.lead;if(!l||l.status<3||S.accStatus)return;adv(60*24*2);S.accStatus='In Freigabe';S.opp={name:'Erstausstattung Ausstellung',amount:'CHF 5’680',stage:'Freigabe Vertriebsleitung'};l.status=4;l.log.unshift({at:stamp(),t:'Erstgespräch durchgeführt. Lead umgewandelt: Partner-Account, Kontakt Marco Bianchi, Verkaufschance «Erstausstattung Ausstellung» (Phase Freigabe).'});addLog('CRM','CRM','Lead umgewandelt → Account, Kontakt und Verkaufschance angelegt · Freigabe Vertriebsleitung angefordert',{acc:true});
+ const fn=l.person.split(' ')[0],ti=/^66/.test(l.plz);
+ noteSeed('Erstgespräch: Ausstellung','Ausstellung wird bis Mitte April umgebaut, Platz für zwei Kaminöfen. Erstausstattung (2 × Alpin 80) rechtzeitig liefern.',false,l.owner,'Lead '+l.id);
+ noteSeed('Gebietsschutz',`${fn} wünscht Exklusivität${ti?' für Locarno und Ascona':' in seiner Region'}. Zugesagt ist nur die 20-km-Regel${ti?' (nächster Partner: Camini Lugano, 38 km)':''}. Nichts Weiteres versprechen.`,true,l.owner,'Lead '+l.id)}
+function leadApprove(){if(S.accStatus!=='In Freigabe')return;S.accStatus='ERP-Anlage offen';S.opp.stage='Partneranlage beantragt';addLog('CRM','ERP','Freigabe Vertriebsleitung → Antrag Partneranlage an ERP (Stammdaten, Preisliste CH-B, Sprache IT)',{acc:true});S.lead.log.unshift({at:stamp(),t:'Vertriebsleitung hat freigegeben. ERP-Anlage offen.'})}
+function leadCreateERP(){if(S.accStatus!=='ERP-Anlage offen')return;addLog('ERP','CRM','ERP-Verantwortliche haben Partner CH-0042 manuell angelegt → Nummer über lesende Schnittstelle im Account gespeichert.',{acc:true,adv:6});S.account=true;S.accStatus='Aktiv';S.opp.stage='Angebot vorbereiten';S.lead.log.unshift({at:stamp(),t:'Freigegeben. ERP-Partnernummer CH-0042. Persönliche Willkommensnachricht versendet.'});
+ pushMail({from:'Caleira Partnerteam',kind:'invite',subj:{it:'Benvenuto nella rete Caleira',de:'Willkommen im Caleira-Partnernetzwerk'},body:{it:'Buongiorno Marco,\n\nbenvenuto nella rete dei partner Caleira! Il vostro numero partner è CH-0042. La vostra referente è Giulia Rossi; durante la sua assenza potete contattare Luca Ferrari. Vi invieremo il listino e concorderemo la prima dotazione del vostro showroom.\n\nCordiali saluti\nIl team partner Caleira',de:'Guten Tag Marco\n\nWillkommen im Caleira-Partnernetzwerk! Ihre Partnernummer lautet CH-0042. Ihre Ansprechperson ist Giulia Rossi, während ihrer Abwesenheit Luca Ferrari. Wir senden Ihnen die Preisliste und besprechen die Erstausstattung Ihrer Ausstellung.\n\nFreundliche Grüsse\nIhr Caleira-Partnerteam'}});
+ addLog('CRM','MAIL','Persönliche Willkommensnachricht an Marco (kein Portalzugang im MVP)',{acc:true})}
+
+/* ================= Kapitel 2 ================= */
+function mktTrigger(){if(S.mkt.sent||!S.account)return;setPhase('August 2026');adv(5);S.mkt.sent=true;addLog('MKT','MAIL','Journey «Heizsaison 2026» ausgelöst: 38 Mails in Partnersprache (21 DE · 7 IT · 10 FR), Kontrollgruppe 4 Partner ohne Mail',{acc:true});
+ if(S.mkt.optout){addLog('MKT','CRM','Marco ausgeschlossen: keine aktive Marketing-Berechtigung',{acc:true});return}const it=mailHeiz('it'),de=mailHeiz('de');pushMail({from:'Caleira Partnerteam',kind:'heiz',subj:{it:it.subj,de:de.subj},body:{it:it.body,de:de.body},cta:{it:it.cta,de:de.cta},sign:{it:it.sign,de:de.sign},unsub:{it:it.unsub,de:de.unsub}})}
+function mktOptout(){S.mkt.optout=!S.mkt.optout;if(S.mkt.optout){S._optoutShown=true;addLog('MAIL','CRM','Marco hat sich abgemeldet → Kommunikationsberechtigung «nein», Journey für Marco gestoppt',{acc:true})}else addLog('CRM','MKT','Abmeldung zurückgenommen (Demo) → Berechtigung wieder «ja»',{acc:true})}
+
+/* ================= Kapitel 3 ================= */
+function placeOrder(){const p=pp(),cart=S.portal.cart;if(!Object.values(cart).some(q=>q>0)){S.portal.err=tP('empty');return}
+ const items={};for(const[k,q]of Object.entries(cart))if(q>0)items[k]=q;
+ const o={tx:'TX-'+(4401+S.orders.length),partner:p.key,items,cur:p.cur,total:orderTotal(items,p.cur),status:'sent',erp:null,via:p.key==='bianchi'&&S.mkt.clicked,ref:S.portal.ref,date:S.phase,tries:1,erpFail:false};
+ S.orders.unshift(o);S.portal.cart={};S.portal.tab='orders';S.portal.err='';
+ addLog('PORTAL','ERP',`Bestellung ${o.tx} (${itemsText(items)}) · ${money(o.total,o.cur)} an ERP übergeben`,{acc:p.key==='bianchi'});
+ if(!S.erp.online){o.status='pending';o.erpFail=true;S.erp.queue.push({tx:o.tx,tries:1,state:'Fehler'});addLog('ERP','PORTAL',`ERP nicht erreichbar → ${o.tx} in Warteschlange (automatischer Retry 3×, danach Fehlerliste IT). Partner sieht «In Übertragung».`,{err:true,acc:p.key==='bianchi'})}
+ else confirmOrder(o);
+ if(o.via){S.mkt.orders++;addLog('MKT','CRM','Bestellung über Kampagnenlink → Journey für Marco gestoppt (Stoppregel «Bestellung eingegangen»), Erfolg zugeordnet',{acc:true})}}
+function confirmOrder(o){o.status='confirmed';o.erp='CH-'+(S.erp.seq++);o.erpFail=false;addLog('ERP','PORTAL',`Auftrag ${o.erp} bestätigt (Transaktion ${o.tx}) → Status und Bestätigungsmail an Partner`,{acc:o.partner==='bianchi'});
+ if(o.partner==='bianchi')pushMail({from:'Caleira Ordini',kind:'order',subj:{it:`Ordine ${o.erp} confermato`,de:`Auftrag ${o.erp} bestätigt`},body:{it:`Buongiorno Marco,\n\nil vostro ordine ${o.erp} (${itemsText(o.items,'it')}) è confermato. Totale ${money(o.total,o.cur)} IVA esclusa.\nConsegna prevista: entro 5 giorni lavorativi.\n\nCaleira`,de:`Guten Tag Marco\n\nIhr Auftrag ${o.erp} (${itemsText(o.items,'de')}) ist bestätigt. Total ${money(o.total,o.cur)} exkl. MWST.\nLieferung voraussichtlich innert 5 Arbeitstagen.\n\nCaleira`}})}
+function retry(tx,src){const o=S.orders.find(x=>x.tx===tx);if(!o)return;
+ if(o.status!=='pending'){toast(`Transaktion ${tx} ist bereits verarbeitet (Auftrag ${o.erp}). Kein Doppelauftrag.`);addLog(src,'ERP',`Erneuter Versand ${tx} → bereits verarbeitet, ignoriert (kein Doppelauftrag)`);return}
+ if(!S.erp.online){o.tries++;const q=S.erp.queue.find(x=>x.tx===tx);if(q){q.tries=o.tries}toast(src==='PORTAL'?'Bereits in der Warteschlange. Es wird kein zweiter Auftrag erstellt.':'ERP weiterhin nicht erreichbar. Versuch '+o.tries+' fehlgeschlagen.');addLog(src,'ERP',`Retry ${tx} (Versuch ${o.tries}) → ERP weiterhin offline, bleibt in Warteschlange`,{err:true});return}
+ S.erp.queue=S.erp.queue.filter(x=>x.tx!==tx);addLog('ERP','ERP',`Retry ${tx} erfolgreich (Versuch ${o.tries+1})`);confirmOrder(o)}
+function advanceOrder(tx){const o=S.orders.find(x=>x.tx===tx);if(!o)return;const i=ORDER_STEPS.indexOf(o.status);if(i<1||i>=4)return;o.status=ORDER_STEPS[i+1];adv(o.status==='delivered'?60*24*3:60*5);addLog('ERP','PORTAL',`Auftrag ${o.erp}: ${TP.de.st[o.status]} → Status im Portal aktualisiert`,{acc:o.partner==='bianchi'})}
+
+/* ================= Kapitel 4 ================= */
+const MARCO_MAIL={it:'Buongiorno,\n\npresso il cliente Rusconi ad Ascona il vetro della stufa Alpin 80 si è crepato alla prima accensione. Il cliente è senza riscaldamento.\nPotete mandarci urgentemente un vetro nuovo?\n\nGrazie\nMarco Bianchi – Bianchi Ofenbau SA',de:'Guten Tag\n\nBeim Kunden Rusconi in Ascona ist beim ersten Einheizen die Scheibe des Alpin 80 gesprungen. Der Kunde hat keine Heizung.\nKönnen Sie uns dringend eine neue Scheibe schicken?\n\nDanke\nMarco Bianchi – Bianchi Ofenbau SA'};
+const REQ_MAIL=o=>({it:`Buongiorno Marco,\n\ngrazie per la vostra e-mail. È registrata come caso S-204.\n\nPer poter spedire subito il vetro ci servono ancora:\n1) una foto del danno\n2) una foto della targhetta con il numero di serie (sul retro della stufa)\n\nPartner, ordine (${o}), prodotto e problema sono già compilati. Verificate i dati e aggiungete le due foto tramite il link qui sotto.\n\nConsiglio: per le prossime segnalazioni usate direttamente il modulo di servizio – così il caso è subito completo.\n\nServizio Caleira (risposta automatica)`,de:`Guten Tag Marco\n\nDanke für Ihre E-Mail. Sie ist als Fall S-204 erfasst.\n\nDamit wir die Scheibe sofort versenden können, brauchen wir noch:\n1) ein Foto des Schadens\n2) ein Foto vom Typenschild mit der Seriennummer (auf der Rückseite)\n\nPartner, Auftrag (${o}), Produkt und Problem sind schon ausgefüllt. Prüfen Sie die Angaben und ergänzen Sie über den Link unten die zwei Fotos.\n\nTipp: Nutzen Sie für die nächste Meldung direkt das Serviceformular – dann ist der Fall sofort vollständig.\n\nCaleira Service (automatische Antwort)`});
+function caseOrder(){const o=S.orders.filter(o=>o.partner==='bianchi'&&o.items['ALP-80']&&o.erp).find(o=>o.status==='delivered')||S.orders.find(o=>o.partner==='bianchi'&&o.items['ALP-80']&&o.erp);return o?o.erp:'CH-1031'}
+function sendServiceMail(){if(S.kase)return;setPhase('Oktober 2026');const order=caseOrder();
+ S.kase={id:'S-204',status:'waiting',created:S.t+2,ai:true,manual:false,requested:true,needReq:true,photo:false,serial:'',order,orderChanged:false,owner:'Service-Eingang',escalated:false,solution:'',notified:false,erp2:null,completeAt:null,reqAt:'',log:[]};const k=S.kase;
+ addLog('MAIL','CRM','E-Mail an service@caleira.ch → Fall S-204 automatisch angelegt (E-Mail-to-Case), Absender erkannt: Bianchi Ofenbau SA',{acc:true});
+ k.log.unshift({at:stamp(),t:'Fall aus E-Mail angelegt. Absender → Account Bianchi Ofenbau SA, Sprache Italienisch.'});
+ addLog('KI','CRM',`KI (Pilot) hat die E-Mail gelesen und vorausgefüllt: Bestellung ${order} (86 %), Alpin 80, Glasbruch, Endkunde Rusconi. Fehlend: Foto Schaden, Foto Typenschild`);
+ k.log.unshift({at:stamp(),t:`KI (Pilot) hat vorausgefüllt: Bestellung ${order} (86 %), Produkt, Problem, Endkunde, Priorität. Fehlend: Foto des Schadens, Foto vom Typenschild → Rückfrage nötig (zählt als unvollständig bei Eingang).`});
+ pushMail({from:'Caleira Servizio',kind:'req',subj:{it:'Caso S-204: ci servono ancora due foto',de:'Fall S-204: Wir brauchen noch zwei Fotos'},body:REQ_MAIL(order),cta:{it:'Verifica e completa i dati',de:'Angaben prüfen und ergänzen'},ctaV:'form'});
+ k.reqAt=stamp();k.log.unshift({at:k.reqAt,t:'Automatische Antwort auf Italienisch gesendet: Fallnummer S-204 und Link zum vorausgefüllten Formular (ohne Login). Keine Freigabe nötig, Marco bestätigt die Werte selbst. Status: Warten auf Partner.'});
+ addLog('CRM','MAIL','Automatische Antwort an Marco (IT): Fallnummer S-204 + Link zum vorausgefüllten Formular, sofort und ohne Freigabe',{acc:true});
+ S.crmSeen.case=false;S.portal.composing=false;S.portal.mode='mail'}
+function caseAction(a,v){const k=S.kase;if(!k)return;
+ if(a==='photo'&&k.requested&&!k.photo){const o=(v&&typeof v==='object')?v:{serial:v};k.photo=true;k.serial=o.serial||'A80-26-04417';if(o.order&&o.order!==k.order){k.orderChanged=true;k.order=o.order}adv(150);k.status='complete';k.completeAt=S.t;
+  k.log.unshift({at:stamp(),t:`Marco hat über den Formular-Link die Bestellung ${k.order} ${k.orderChanged?'korrigiert':'bestätigt'} und Foto des Schadens sowie Foto vom Typenschild ergänzt (Seriennr. ${k.serial}). Fall vollständig nach ${dur(k.completeAt-k.created)}.`});
+  addLog('WEB','CRM',`Formular-Link S-204: Bestellung ${k.orderChanged?'korrigiert':'bestätigt'}, Foto Schaden und Typenschild direkt in die Felder des Falls → vollständig nach ${dur(k.completeAt-k.created)}`,{acc:true});
+  k.owner='Sofia Keller';adv(1);k.log.unshift({at:stamp(),t:'Automatische Zuweisung nach Regel: Produktgruppe Kaminöfen, Region Süd → Service Chur, Sofia Keller.'});addLog('CRM','CRM','Fall S-204 nach Regel automatisch an Sofia Keller (Service Chur) zugewiesen',{acc:true});
+  pushMail({from:'Caleira Servizio',kind:'status',subj:{it:'Caso S-204: dati completi',de:'Fall S-204: Angaben vollständig'},body:{it:'Buongiorno Marco,\n\ngrazie! Il caso S-204 è completo ed è assegnato a Sofia Keller, Servizio Chur. Vi teniamo informati a ogni passo.\n\nServizio Caleira (messaggio automatico)',de:'Guten Tag Marco\n\nDanke! Fall S-204 ist vollständig und Sofia Keller, Service Chur, zugewiesen. Wir informieren Sie bei jedem Schritt.\n\nCaleira Service (automatische Nachricht)'}});
+  addLog('CRM','MAIL','Status-Mail an Marco: Fall vollständig, zuständig Sofia Keller',{acc:true});S.crmSeen.case=false}
+ if(a==='work'&&k.status==='complete'&&k.owner==='Sofia Keller'){k.status='progress';adv(10);k.log.unshift({at:stamp(),t:'Bearbeitung gestartet: Foto zeigt Spannungsriss, Garantiefall wahrscheinlich.'});addLog('CRM','CRM','Status S-204 «In Bearbeitung» (ab Stufe 3 auch im Portal sichtbar)',{acc:true})}
+ if(a==='escalate'&&k.status==='progress'){k.status='escalated';k.escalated=true;k.owner='David Meier';adv(5);k.log.unshift({at:stamp(),t:'Eskaliert: Endkunde ohne Wärme in der Heizsaison → Serviceleitung David Meier, Priorität hoch, Antwort noch am selben Tag. Partner informiert.'});addLog('CRM','MAIL','Eskalation S-204 an Serviceleitung · Partner über Priorität informiert',{acc:true});
+  pushMail({from:'Caleira Servizio',kind:'esc',subj:{it:'Caso S-204: priorità alta',de:'Fall S-204: Priorität hoch'},body:{it:'Buongiorno Marco,\n\nil vostro caso S-204 ha ora priorità alta ed è seguito dalla direzione del servizio. Riceverete una risposta ancora oggi.\n\nServizio Caleira',de:'Guten Tag Marco\n\nIhr Fall S-204 hat jetzt Priorität hoch und wird von der Serviceleitung betreut. Sie erhalten noch heute eine Antwort.\n\nCaleira Service'}})}
+ if(a==='solve'&&['progress','escalated'].includes(k.status)){const txt=(v||'').trim();if(!txt){toast('Bitte Lösung beschreiben.');return}k.solution=txt;k.erp2='CH-'+(S.erp.seq++);S.orders.unshift({tx:'TX-'+(4401+S.orders.length),partner:'bianchi',items:{'ET-G80':1},cur:'CHF',total:0,status:'confirmed',erp:k.erp2,via:false,ref:'Garantie S-204 · Express',date:S.phase,warranty:true});k.status='solved';adv(40);k.log.unshift({at:stamp(),t:`Lösung: ${txt} Ersatzteilauftrag ${k.erp2} (Garantie, Express) von Hand im ERP erfasst, Nummer im Fall hinterlegt.`});addLog('ERP','CRM',`Ersatzteilauftrag ${k.erp2} (1 × Ersatzscheibe A80, Garantie, Express) von Sofia im ERP erfasst (MVP: kein Schreiben aus Salesforce) · Auftrag lesend im CRM`,{acc:true});
+  noteSeed('Service-Absprache','Marco montiert Ersatzteile selbst. Bei Garantie 1 Stunde Montage gutschreiben, Teil per Express.',false,k.owner,'Fall S-204')}
+ if(a==='notify'&&k.status==='solved'&&!k.notified){k.notified=true;adv(2);k.log.unshift({at:stamp(),t:'Partner informiert per E-Mail auf Italienisch (ab Stufe 3 zusätzlich im Portal).'});addLog('CRM','MAIL','Lösung und Lieferdatum an Marco kommuniziert (E-Mail IT)',{acc:true});
+  pushMail({from:'Sofia Keller · Caleira',kind:'solved',subj:{it:'Caso S-204 risolto',de:'Fall S-204 gelöst'},body:{it:`Buongiorno Marco,\n\nil caso S-204 è risolto: il vetro di ricambio A80 parte oggi in espresso (ordine ${k.erp2}, in garanzia). Vi accreditiamo un’ora di montaggio.\n\nCordiali saluti\nSofia Keller, Servizio Caleira`,de:`Guten Tag Marco\n\nFall S-204 ist gelöst: Die Ersatzscheibe A80 geht heute per Express raus (Auftrag ${k.erp2}, Garantie). Eine Stunde Montage schreiben wir Ihnen gut.\n\nFreundliche Grüsse\nSofia Keller, Caleira Service`}})}
+ if(a==='close'&&k.status==='solved'&&k.notified){k.status='closed';adv(60*20);k.log.unshift({at:stamp(),t:'Fall abgeschlossen. Verlauf archiviert, Asset-Historie Alpin 80 aktualisiert.'});addLog('CRM','CRM','Fall S-204 geschlossen',{acc:true})}}
+function portalNewCase(d){const p=pp();if(!d.order||!d.desc){S.portal.caseErr=TW[S.portal.lang]?.required||'Pflichtfelder';return}if(!d.photo){S.portal.caseErr=tP('photoReq');return}
+ const id='S-'+(205+S.extraCases.length);S.extraCases.unshift({id,partner:p.key,order:d.order,desc:d.desc,status:'complete',urgent:!!d.urgent});S.portal.caseErr='';S.portal.newCase=false;addLog('PORTAL','CRM',`Fall ${id} über Pflichtformular angelegt: Bestellbezug, Produkt, Foto vollständig → keine Rückfrage nötig`,{acc:p.key==='bianchi'})}
+
+/* ================= Schnelleinstieg ================= */
+function ffTo(n){const keepGuide=S.guide,view=S.view;S=fresh();S.guide=keepGuide;S.view=view;S._silent=true;
+ submitLead(MARCO,'it');S.leadOpened=true;leadQualify();leadAssign();leadTask();leadConvert();leadApprove();leadCreateERP();S._accSeen=true;setPhase('August 2026');
+ if(n>=2){setPhase('August 2026');S.mkt.viewed=true;mktTrigger();S.inbox.find(m=>m.kind==='heiz').read=true;S.mkt.opened=true}
+ if(n>=3){S.mkt.clicked=true;S.portal.logged=true;S.portal.cart={'ALP-80':2,'SC-SET':6};placeOrder();const o=S.orders[0];S.erp.failSim=true;advanceOrder(o.tx);advanceOrder(o.tx);advanceOrder(o.tx);setPhase('Oktober 2026');S.portal.logged=false;S.portal.tab='home';S.inbox.forEach(m=>m.read=true)}
+ S.crmSeen={lead:true,case:true};S.chapter=n;S.web.sent=null;S._silent=false;
+ addLog('CRM','CRM',`Startzustand für Kapitel ${n+1} geladen (vorherige Schritte simuliert)`,{adv:0})}
+
+/* ================= Render: Rahmen ================= */
+function autoChapter(){for(let i=CH.length-1;i>S.chapter;i--){if(chapState(S.chapter).all&&chapState(i).done>0){S.chapter=i;return}}}
+function render(){const st=document.querySelector('.stage'),sc=st?st.scrollTop:0,sameView=render._v===S.view;
+ document.getElementById('app').innerHTML=topbar()+`<div class="body">${S.guide?guide():''}<main class="stage">${view()}</main></div>`+flowbar();
+ const st2=document.querySelector('.stage');if(st2&&sameView)st2.scrollTop=sc;render._v=S.view;
+ if(S._toast){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';document.body.appendChild(t)}t.textContent=S._toast;t.style.display='block';S._toast='';clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.style.display='none'},4200)}
+ try{if(location.hash.slice(1)!==S.view)history.replaceState(null,'','#'+S.view)}catch(e){}}
+function badgeFor(k){if(k==='crm'&&(!S.crmSeen.lead||!S.crmSeen.case))return'<span class="dot"></span>';if(k==='portal'&&S.inbox.some(m=>!m.read))return'<span class="dot"></span>';return''}
+function topbar(){const tabs=[['website','Website','R6'],['crm','CRM','R1 · R2 · R5'],['marketing','Marketing','R3'],['portal','Partnerportal','R4'],['erp','ERP & Integration','R7']];
+ return `<header class="top"><div class="brand">${FLAME}<div><b>Caleira PartnerConnect</b><small>Klickbarer Prototyp · simulierte Daten</small></div></div>
+ <nav class="systabs">${tabs.map(([k,l,r])=>`<button data-a="view" data-v="${k}" class="${S.view===k?'on':''}">${l}<small>${r}</small>${badgeFor(k)}</button>`).join('')}</nav>
+ <div class="tools"><span class="phase" title="Zeitpunkt in der Geschichte">${S.phase}</span><button data-a="guide">${S.guide?'Leitfaden ausblenden':'Leitfaden'}</button><button data-a="pitchstart" style="background:#c8501e;border-color:#c8501e">Pitch-Modus · Kapitel 1</button><button data-a="reset">Zurücksetzen</button></div></header>`}
+function guide(){return `<aside class="guide"><h3>Demo-Leitfaden</h3><p class="gnote">Eine Geschichte, vier Kapitel. Klick auf einen Schritt öffnet das System. Grüne Häkchen erscheinen nach Ausführung. Orange markiert den nächsten Pflichtschritt.</p>
+ ${CH.map((c,i)=>{const s=chapState(i),act=S.chapter===i;let nowSet=false;
+  return `<div class="chap ${act?'act':''} ${s.all?'done':''}"><button class="chead" data-a="chap" data-v="${i}"><span class="cnum">${s.all?'✓':i+1}</span><span><b>${c.t}</b><small>${c.r}</small></span><span class="prog">${s.done}/${s.total}</span></button>
+  ${act?`<ul class="steps">${c.steps.map((st,j)=>{const ok=!!st.d();let now=false;if(!ok&&!st.opt&&!nowSet){now=true;nowSet=true}return `<li class="step ${ok?'ok':''} ${now?'now':''}" data-a="step" data-v="${i}.${j}"><span class="ck">${ok?'✓':''}</span><span><b>${st.t}${st.opt?'<span class="opt">optional</span>':''}</b><small>${st.h}</small></span></li>`}).join('')}</ul>
+  ${i>0?`<button class="ff" data-a="ff" data-v="${i}">Startzustand für Kapitel ${i+1} laden</button>`:`<button class="btn pri sm" style="margin:4px 12px 8px" data-a="pitchstart">Geführtes Onboarding starten →</button><button class="ff" data-a="reset">Systemansicht zurücksetzen</button>`}`:''}</div>`}).join('')}
+ <div class="note small" style="margin-top:10px">Stufen: <span class="tag t-mvp">MVP</span> R1 R2 R5 R7 · <span class="tag t-s2">Stufe 2</span> R6 R3 · <span class="tag t-s2">Stufe 3</span> R4 · <span class="tag t-pilot">Pilot</span> R8</div></aside>`}
+function flowbar(){const last=S.log.slice(0,3);
+ return `<footer class="flowbar"><div class="flowrow"><span class="lbl">Datenfluss</span>${last.length?last.map(e=>`<span class="fev ${e.err?'err':''}">${sysTag(e.from)}→${sysTag(e.to)} ${esc(e.text)}</span>`).join('<span class="muted">·</span>'):'<span class="muted">Noch keine Ereignisse. Starte mit dem Leitfaden links.</span>'}<button class="btn sm" style="margin-left:auto;flex:none" data-a="flow">${S.flowOpen?'Schliessen':'Alle '+S.log.length+' anzeigen'}</button></div>
+ ${S.flowOpen?`<div class="flowall">${S.log.map(e=>`<div class="${e.err?'fev err':''}"><time>${e.at}</time>${sysTag(e.from)}→${sysTag(e.to)} <span>${esc(e.text)}</span></div>`).join('')}</div>`:''}</footer>`}
+function win(url,tags,content,extra=''){return `<div class="win"><div class="winbar"><span class="dots"><i></i><i></i><i></i></span><span class="url">${url}</span>${tags}</div>${extra}<div class="wc">${content}</div></div>`}
+function view(){return({website:vWebsite,crm:vCRM,marketing:vMarketing,portal:vPortal,erp:vERP}[S.view]||vWebsite)()}
+
+/* ================= Website ================= */
+function heroText(aud){const L=S.web.lang,o=(S.web.hero[L]||{})[aud];if(o)return o;return aud==='home'?{h1:TW[L].h1,sub:TW[L].sub}:{h1:TW[L].pH1,sub:TW[L].pSub}}
+function vWebsite(){const L=S.web.lang,w=S.web,t=TW[L],aud=w.aud,h=heroText(aud==='service'?'partner':aud);
+ const url=`www.caleira.ch/${L}/${aud==='service'?'service':aud==='partner'?(L==='it'?'partner':L==='fr'?'partenaires':'partner'):''}`;
+ const nav=`<div class="snav"><span class="logo">CALEIRA</span><div class="aud"><button data-a="aud" data-v="home" class="${aud==='home'?'on':''}">${t.home}</button><button data-a="aud" data-v="partner" class="${aud==='partner'?'on':''}">${t.partner}</button><button data-a="aud" data-v="service" class="${aud==='service'?'on':''}">${SVC[L].nav}</button><button data-a="view" data-v="portal">${t.login}</button></div><div class="langs">${['de','it','fr'].map(l=>`<button data-a="wlang" data-v="${l}" class="${L===l?'on':''}">${l.toUpperCase()}</button>`).join('')}</div><button class="cmsbtn" data-a="cms">${w.cms?'Bearbeiten beenden':'Inhalte pflegen (CMS)'}</button></div>`;
+ const cms=w.cms?`<div class="cms"><b class="small">CMS · Inhalt «${aud==='home'?'Startseite Endkunden':'Partnerseite'}» · Sprache ${LANGNAME[L]}</b><form data-form="cms" style="margin-top:8px"><label class="f">Titel<input name="h1" value="${esc(h.h1)}"></label><label class="f">Untertitel<textarea name="sub" rows="2">${esc(h.sub)}</textarea></label><div class="row"><button class="btn pri sm">Speichern und veröffentlichen</button><span class="small muted">Marketing pflegt Texte selbst, je Sprache. Keine Entwicklung nötig.</span></div></form></div>`:'';
+ let body='';
+ if(aud==='home'){
+  body=`<div class="hero"><div>${cms}<div class="eyebrow">${t.eyebrow}</div><h1>${esc(h.h1)}</h1><p>${esc(h.sub)}</p><div class="row" style="margin-top:18px"><a href="#website" class="btn pri" data-a="scrollto" data-v="finder" style="text-decoration:none">${t.cta1}</a><button class="btn" data-a="scrollto" data-v="models">${t.cta2}</button></div></div><div class="heroart">${stove(0,190)}</div></div>
+  <div class="sect" id="models"><h2>${t.models}</h2><div class="models">${PRODUCTS.slice(0,3).map(p=>`<div class="model"><div class="art">${stove(p.v,100)}</div><b>${p.name[L]}</b><div class="small muted">${p.type[L]} · ${p.kw}</div><button class="btn sm" style="margin-top:8px" data-a="scrollto" data-v="finder">${t.atPartner}</button></div>`).join('')}</div></div>
+  <div class="sect"><div class="grid2"><div class="card" style="background:#fff8f1"><h4 class="serif" style="font-size:18px">${t.guideT}</h4><ol style="margin:0;padding-left:18px">${t.guide.map(g=>`<li>${g}</li>`).join('')}</ol><p class="small muted" style="margin:10px 0 0">${t.noShop}</p></div>
+  <div class="card" id="finder"><h4 class="serif" style="font-size:18px">${t.finderT}</h4><form data-form="finder" class="row"><input name="plz" placeholder="${t.plz}" value="${esc(w.plz)}" style="flex:1;border:1px solid #d9d0c5;border-radius:7px;padding:8px 10px"><button class="btn dark">${t.search}</button></form>${finderResults()}</div></div></div>`}
+ else if(aud==='service'){body=webServiceForm(L)}
+ else{
+  const f=w.sent;
+  body=`<div class="hero"><div>${cms}<div class="eyebrow">${t.pEyebrow}</div><h1>${esc(h.h1)}</h1><p>${esc(h.sub)}</p></div><div class="heroart">${stove(2,230)}</div></div>
+  <div class="sect"><div class="ben">${t.ben.map(([a,b])=>`<div><b>${a}</b><span class="small muted">${b}</span></div>`).join('')}</div>
+  <div class="card" style="max-width:720px" id="pform"><h4 class="serif" style="font-size:20px">${t.formT}</h4>
+  ${f==='ok'?`<div class="note ok" style="margin-bottom:10px">${t.ok}<div style="margin-top:8px"><button type="button" class="btn pri sm" data-a="crm" data-v="lead">${L==='it'?'Apri la richiesta nel CRM →':L==='fr'?'Ouvrir la demande dans le CRM →':'Anfrage im CRM öffnen →'}</button></div></div>`:f==='dup'?`<div class="note warn" style="margin-bottom:10px">${t.dup}</div>`:''}
+  ${w.err?`<div class="note err" style="margin-bottom:10px">${w.err}</div>`:''}
+  <form data-form="partner"><div class="grid2"><label class="f">${t.company} *<input name="company"></label><label class="f">${t.person} *<input name="person"></label><label class="f">${t.email} *<input name="email" type="email"></label><label class="f">${t.city} *<input name="city"></label>
+  <label class="f">${t.country}<select name="country">${['CH','DE','FR'].map(c=>`<option value="${c}">${COUNTRY[c][L]}</option>`).join('')}</select></label><label class="f">${t.type}<select name="type">${t.types.map((x,i)=>`<option value="${i}">${x}</option>`).join('')}</select></label></div>
+  <label class="chk"><input type="checkbox" name="showroom"> ${t.showroom}</label><label class="chk"><input type="checkbox" name="cert"> ${t.cert}</label>
+  <div class="small" style="margin:10px 0 4px;color:var(--ink2)">${t.interest}</div><div class="row">${t.ints.map((x,i)=>`<label class="chk"><input type="checkbox" name="interest" value="${i}"> ${x}</label>`).join('')}</div>
+  <div class="row" style="margin-top:14px"><button type="button" class="btn pri" data-a="partnersend">${t.submit}</button><button type="button" class="btn warnb sm" data-a="sample" title="Nur für die Demo">Beispieldaten Marco</button></div></form></div></div>`}
+ return win(url,`<span class="tag t-s2">R6 · Stufe 2</span>`,`<div class="site">${nav}${body}</div>`)}
+const SVC={
+ de:{nav:'Service melden',t:'Servicefall melden',sub:'Für Fachpartner, ohne Login. Mit allen Pflichtangaben ist Ihr Fall sofort vollständig und wir können direkt loslegen.',company:'Firma',email:'E-Mail (wie bei Caleira hinterlegt)',order:'Auftragsnummer',product:'Produkt',problem:'Problem',endc:'Endkunde (Name, Ort)',p1:'Foto des Schadens',p2:'Foto vom Typenschild (Seriennummer)',send:'Fall melden',ok:'Danke! Ihr Fall ist vollständig eingegangen.',req:'Bitte alle Pflichtfelder ausfüllen und beide Fotos anhängen.'},
+ it:{nav:'Assistenza',t:'Segnala un caso di assistenza',sub:'Per i partner, senza login. Con tutti i dati obbligatori il caso è subito completo e possiamo intervenire.',company:'Azienda',email:'E-mail (registrata presso Caleira)',order:'Numero d’ordine',product:'Prodotto',problem:'Problema',endc:'Cliente finale (nome, luogo)',p1:'Foto del danno',p2:'Foto della targhetta (numero di serie)',send:'Invia segnalazione',ok:'Grazie! Il caso è arrivato completo.',req:'Compilate tutti i campi obbligatori e allegate le due foto.'},
+ fr:{nav:'Service',t:'Déclarer un cas de service',sub:'Pour les partenaires, sans login. Avec toutes les données obligatoires, le cas est complet tout de suite.',company:'Entreprise',email:'E-mail (enregistré chez Caleira)',order:'Numéro de commande',product:'Produit',problem:'Problème',endc:'Client final (nom, lieu)',p1:'Photo du dommage',p2:'Photo de la plaque signalétique (numéro de série)',send:'Envoyer',ok:'Merci ! Votre cas est arrivé complet.',req:'Merci de remplir tous les champs obligatoires et de joindre les deux photos.'}};
+function webServiceForm(L){const t=SVC[L],w=S.web;
+ return `<div class="sect"><div class="card" style="max-width:720px"><h4 class="serif" style="font-size:20px">${t.t} <span class="tag t-mvp">Pflichtformular · MVP</span></h4><p class="small muted" style="margin-top:0">${t.sub}</p>
+ ${w.svcSent?`<div class="note ok" style="margin-bottom:10px">${t.ok} (${w.svcSent})</div>`:''}${w.svcErr?`<div class="note err" style="margin-bottom:10px">${w.svcErr}</div>`:''}
+ <form data-form="websvc"><div class="grid2"><label class="f">${t.company} *<input name="company"></label><label class="f">${t.email} *<input name="email" type="email"></label>
+ <label class="f">${t.order} *<input name="order" placeholder="CH-…"></label><label class="f">${t.product} *<select name="product"><option value=""></option>${PRODUCTS.slice(0,3).map(p=>`<option>${p.name[L]}</option>`).join('')}</select></label></div>
+ <label class="f">${t.problem} *<textarea name="desc" rows="2"></textarea></label><label class="f">${t.endc}<input name="endc"></label>
+ <label class="chk"><input type="checkbox" name="p1"> ${t.p1} * (Demo: angehängt)</label><label class="chk"><input type="checkbox" name="p2"> ${t.p2} * (Demo: angehängt)</label>
+ <div class="row" style="margin-top:12px"><button class="btn pri">${t.send}</button></div></form>
+ <div class="small muted" style="margin-top:8px">Ohne Login: Salesforce ordnet den Partner über die E-Mail-Adresse zu (Web-to-Case). Im Portal ab Stufe 3 wählt der Partner seine Bestellung direkt aus einer Liste.</div></div></div>`}
+function webServiceCase(d){const t=SVC[S.web.lang];if(!d.company||!d.email||!d.order||!d.product||!d.desc||!d.p1||!d.p2){S.web.svcErr=t.req;S.web.svcSent=null;return}
+ const p=Object.values(PARTNERS).find(x=>x.email.toLowerCase()===String(d.email).trim().toLowerCase());const id='S-'+(205+S.extraCases.length);
+ S.extraCases.unshift({id,partner:p?p.key:null,pname:p?p.name:d.company,order:d.order,desc:d.product+': '+d.desc,status:'complete',channel:'Website-Formular'});S.web.svcErr='';S.web.svcSent=id;
+ addLog('WEB','CRM',`Fall ${id} über Website-Formular (ohne Login) angelegt · ${p?'Partner über E-Mail erkannt: '+p.name:'Partner nicht erkannt → Service-Eingang prüft'} · Pflichtfelder und beide Fotos vollständig → keine Rückfrage nötig`,{acc:!!p&&p.key==='bianchi'})}
+function finderResults(){const w=S.web,t=TW[w.lang],q=w.plz.trim().toLowerCase();if(!q)return'';
+ let list=[];if(/^6|locarno|ascona|tessin|ticino/.test(q)){if(S.account)list.push({k:'bianchi',n:'Bianchi Ofenbau SA',c:'Locarno',km:4});list.push({k:'lugano',n:'Camini Lugano SA',c:'Lugano',km:38})}
+ else if(/^7|chur/.test(q))list=[{k:'caduff',n:'Caduff Ofenbau AG',c:'Chur',km:3}];else if(/^75|paris/.test(q))list=[{k:'atelier',n:'Atelier du Feu SARL',c:'Paris',km:5}];else if(/^2|hamburg/.test(q))list=[{k:'nordlicht',n:'Kaminbau Nordlicht GmbH',c:'Hamburg',km:7}];
+ if(!list.length)return `<p class="small muted">${t.none}</p>`;
+ return `<div style="margin-top:10px">${list.map(p=>`<div style="padding:10px 0;border-top:1px solid #f0e8de"><div class="row"><div><b>${p.n}</b><div class="small muted">${p.c} · ${p.km} km</div></div><button class="btn sm" style="margin-left:auto" data-a="reqto" data-v="${p.k}">${t.request}</button></div>
+ ${w.reqTo===p.k?(w.reqSent?`<div class="note ok" style="margin-top:8px">${t.reqOk}</div>`:`<form data-form="endreq" style="margin-top:8px"><div class="grid2"><label class="f">${t.name}<input name="name" value="Famiglia Rusconi"></label><label class="f">${t.email}<input name="email" value="rusconi@example.ch"></label></div><label class="f">${t.topic}<select name="topic">${t.topics.map((x,i)=>`<option value="${i}">${x}</option>`).join('')}</select></label><label class="chk"><input type="checkbox" name="consent" checked> <span class="small">${t.consent}</span></label><button class="btn pri sm" style="margin-top:6px">${t.send}</button></form>`):''}</div>`).join('')}</div>`}
+
+/* ================= CRM ================= */
+const SEED_LEADS=[['Kaminstudio Weber','Basel','CH','Messe Swissbau','Neu','Nina Brunner','Mo 08:40'],['Poêlerie Lemaire','Lyon','FR','Website','Qualifiziert','Julien Martin','Fr 16:10'],['Ofenbau Huber','Rosenheim','DE','E-Mail','Nicht qualifiziert (nur Onlinehandel)','Jan Petersen','Do 11:25']];
+const SEED_ACC=[['Caduff Ofenbau AG','Chur','CH','Deutsch','CH-B · CHF','CH-0003','Nina Brunner'],['Camini Lugano SA','Lugano','CH','Italienisch','CH-B · CHF','CH-0019','Giulia Rossi'],['Kaminbau Nordlicht GmbH','Hamburg','DE','Deutsch','EU-B · EUR','DE-0088','Jan Petersen'],['Atelier du Feu SARL','Paris','FR','Französisch','EU-B · EUR','FR-0117','Julien Martin'],['Ofenhaus Brunner','Winterthur','CH','Deutsch','CH-B · CHF','CH-0027','Nina Brunner']];
+const SEED_CASES=[['S-198','Kaminbau Nordlicht GmbH','Dichtung undicht','waiting','Tim Vogel','Seriennummer fehlt'],['S-201','Atelier du Feu SARL','Lieferung unvollständig','progress','Anna Weber',''],['S-203','Caduff Ofenbau AG','Falsches Ersatzteil geliefert','solved','Sofia Keller','']];
+function crmUser(){const t=S.crm.tab;if(t==='cases'||t==='case')return['Sofia Keller','Service Chur'];if(t==='lead'&&S.lead&&S.lead.owner)return[S.lead.owner,'Partnerbetreuung '+(S.lead.site||'')];return['Giulia Rossi','Partnerbetreuung Locarno']}
+function vCRM(){const t=S.crm.tab,u=crmUser();
+ const nav=[['home','Startseite'],['leads','Leads',1+SEED_LEADS.length-(S.lead?0:1)],['accounts','Partner',SEED_ACC.length+(S.account?1:0)],['cases','Servicefälle',SEED_CASES.length+(S.kase?1:0)+S.extraCases.length]];
+ const side=`<div class="cside"><div class="app"><b>PartnerConnect</b>CRM auf Salesforce</div>${nav.map(([k,l,c])=>`<button data-a="crm" data-v="${k}" class="${t===k||(t==='lead'&&k==='leads')||(t==='account'&&k==='accounts')||(t==='case'&&k==='cases')?'on':''}"><span>${l}</span>${c!=null?`<span class="cnt">${c}</span>`:''}</button>`).join('')}<div class="user">Angemeldet als<b>${u[0]}</b>${u[1]}</div></div>`;
+ const main={home:crmHome,leads:crmLeads,lead:crmLead,accounts:crmAccounts,account:crmAccount,cases:crmCases,case:crmCase}[t]();
+ return win('PartnerConnect CRM · Salesforce Sales Cloud &amp; Service Cloud',`<span class="tag t-mvp">MVP</span><span class="tag t-sim">Prototyp</span>`,`<div class="crm">${side}<div class="cmain">${main}</div></div>`)}
+function crmHome(){const l=S.lead,k=S.kase;
+ return `<div class="chdr"><div><h2>Guten Morgen, Giulia</h2><div class="sub">Startseite · ${S.phase}</div></div></div>
+ <div class="kpis" style="margin:12px 0"><div class="kpi"><small>Erste persönliche Antwort (Demo-Einzelfall)</small><b>${l&&l.firstResp!=null?dur(l.firstResp):'–'}</b><span class="small muted">Basis 4 AT · Ziel ≤ 1 AT</span></div>
+ <div class="kpi"><small>Neue Partner (Demo-Einzelfall)</small><b>${S.account?'1 von 1':'–'}</b><span class="small muted">Basis 4 · Ziel 6 pro Monatskohorte</span></div>
+ <div class="kpi"><small>Servicefälle unvollständig bei Eingang</small><b>${(k?1:0)+S.extraCases.length?`${k?1:0} von ${(k?1:0)+S.extraCases.length}`:'–'}</b><span class="small muted">Basis 35 % · Ziel 17 %</span></div>
+ <div class="kpi"><small>Bestellungen manuell ins ERP</small><b>${S.orders.filter(o=>!o.warranty).length?'0 von '+S.orders.filter(o=>!o.warranty).length:'–'}</b><span class="small muted">Basis 40 % · Stufe 3</span></div></div>
+ <div class="grid2"><div class="card"><h4>Meine offenen Aufgaben</h4>${l&&l.status>=2&&l.status<4?`<div class="crit"><span class="ic q">!</span><span><b>${l.task?'Erstgespräch durchführen':'Erste Antwort an '+esc(l.person)}</b><br><span class="small muted">${l.task?esc(l.task):'Frist: '+l.due}</span></span></div>`:''}${S.accStatus==='In Freigabe'?`<div class="crit"><span class="ic q">!</span><span><b>Freigabe Partnerschaft Bianchi</b><br><span class="small muted">Vertriebsleitung</span></span></div>`:''}<div class="crit"><span class="ic q">!</span><span>Nachfassen Kaminstudio Weber<br><span class="small muted">Messekontakt Swissbau</span></span></div></div>
+ <div class="card"><h4>So messen wir</h4><div class="small">Alle drei KPI werden direkt aus Salesforce-Zeitstempeln berechnet: Eingang Lead → erste dokumentierte Antwort, Lead → Freigabe, Servicefall: Rückfrage nötig ja/nein. Verantwortlich: Vertriebsleitung und Serviceleitung. Werte hier simuliert.</div></div></div>`}
+function statusLead(l){if(l.rejected)return 'Nicht qualifiziert';return['Neu','Qualifiziert','Zugewiesen','Erstkontakt','Umgewandelt'][l.status]}
+function crmLeads(){return `<div class="chdr"><div><h2>Leads</h2><div class="sub">Alle offenen Partneranfragen</div></div></div><div class="card" style="padding:0"><table><tr><th>Firma</th><th>Ort</th><th>Land</th><th>Quelle</th><th>Status</th><th>Zuständig</th><th>Eingang</th></tr>
+ ${S.lead?`<tr class="click hl" data-a="crm" data-v="lead"><td><b>${esc(S.lead.company)}</b> ${S.crmSeen.lead?'':'<span class="pill p-ember">neu</span>'}${S.lead.dups?' <span class="pill p-warn">Dublette zusammengeführt</span>':''}</td><td>${esc(S.lead.city)}</td><td>${S.lead.country}</td><td>Website</td><td><span class="pill p-blue">${statusLead(S.lead)}</span></td><td>${S.lead.owner||'–'}</td><td>${S.phase.split(' ')[0]}</td></tr>`:''}
+ ${SEED_LEADS.map(r=>`<tr title="Beispieldatensatz"><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td><span class="pill">${r[4]}</span></td><td>${r[5]}</td><td>${r[6]}</td></tr>`).join('')}</table></div>
+ ${S.lead?'':'<p class="small muted" style="margin-top:10px">Noch keine Anfrage von Marco. Starte auf der Website mit «Partner werden».</p>'}`}
+function crmLead(){const l=S.lead;if(!l)return `<div class="empty">Noch kein Lead. Zuerst das Formular auf der Website absenden.</div>`;
+ const cr=criteria(l),sc=cr.filter(c=>c.ok).length,r=rule(l);
+ return `<div class="chdr"><div><div class="sub">Lead ${l.id}</div><h2>${esc(l.company)}</h2><div class="sub">${esc(l.person)} · ${esc(l.email)} · ${esc(l.city)}, ${COUNTRY[l.country]?.de||l.country}</div></div><div class="acts"><span class="pill p-blue">Sprache ${LANGNAME[l.lang]}</span><span class="pill">Quelle Website</span></div></div>
+ ${notesBanner()}${sfPath('lead',leadStages(),l.rejected?1:l.status,{esc:l.rejected})}
+ <div class="cgrid"><div class="stack">
+ <div class="card"><h4>Dublettenprüfung</h4><div class="small">Regel: E-Mail normalisiert, Firmenname und PLZ gegen CRM-Leads, Accounts und ERP-Partnerstamm. Unklare Treffer prüft ein Mensch.</div><div class="note ${l.dups?'warn':'ok'}" style="margin-top:8px">${l.dups?`${l.dups} weitere Anfrage mit gleicher E-Mail erkannt und zusammengeführt. Kein zweiter Datensatz.`:'Kein Treffer: neuer Interessent.'}</div></div>
+ <div class="card"><h4>Qualifizierung <span class="tag ${sc>=4?'t-mvp':'t-s2'}">${sc}/5 · ${sc>=4?'A-Lead':sc===3?'B-Lead':'nicht qualifiziert'}</span></h4>${cr.map(c=>`<div class="crit"><span class="ic ${c.ok?'y':'n'}">${c.ok?'✓':'✗'}</span><span><b>${c.t}</b><br><span class="small muted">${esc(c.d)}</span></span></div>`).join('')}
+  <div class="row" style="margin-top:10px"><button class="btn blue" data-a="lq" ${l.status>=1||l.rejected?'disabled':''}>${l.rejected?'Nicht qualifiziert':l.status>=1?'Qualifiziert':'Qualifizierung bestätigen'}</button><span class="small muted">Vorschlag automatisch, Entscheid durch Mensch.</span></div></div>
+ <div class="card"><h4>Zuweisung und Frist</h4><div class="kv"><span>Regel</span><b>PLZ ${l.plz} → Standort ${r.site} → ${r.owner}</b><span>Stellvertretung</span><b>${r.deputy||'–'}</b><span>Zuständig</span><b>${l.owner?esc(l.owner)+(l.absent&&r.deputy?' <span class="pill p-warn">Vertretung</span>':''):'noch nicht zugewiesen'}</b><span>Erste Antwort</span><b>${l.firstResp!=null?`nach ${dur(l.firstResp)} <span class="pill p-ok">Demo: innerhalb 1 AT</span>`:l.status>=2?'fällig bis '+l.due:'–'}</b></div>
+  <div class="row" style="margin-top:10px"><button class="btn blue" data-a="la" ${l.status!==1?'disabled':''}>Nach Regel zuweisen</button><button class="btn warnb" data-a="labs">${l.absent?'Abwesenheit beenden':'Ausnahme: Giulia abwesend'}</button></div></div>
+ <div class="card"><h4>Nächster Verkaufsschritt</h4>${l.task?`<div class="note ok">${esc(l.task)}</div>`:'<div class="small muted">Noch kein Termin.</div>'}
+  <div class="row" style="margin-top:10px"><button class="btn blue" data-a="lt" ${l.status!==2?'disabled':''}>Anrufen und Erstgespräch vereinbaren</button></div>
+  <div class="row" style="margin-top:10px"><button class="btn" data-a="lc" ${l.status!==3||S.accStatus?'disabled':''}>Nach Erstgespräch: in Partner umwandeln</button><button class="btn pri" data-a="lp" ${S.accStatus!=='In Freigabe'?'disabled':''}>Freigeben (Vertriebsleitung) → ERP</button>${S.accStatus==='ERP-Anlage offen'?'<button class="btn pri" data-a="view" data-v="erp">ERP-Antrag öffnen →</button>':''}</div>
+  ${S.opp?`<div class="kv" style="margin-top:10px"><span>Verkaufschance</span><b>${S.opp.name} · ${S.opp.amount}</b><span>Phase</span><b>${oppStages()[oppIdx()].n}</b><span>Account</span><b>${S.account?'<a href="#crm" data-a="crm" data-v="account">Bianchi Ofenbau SA · ERP CH-0042</a>':'in Freigabe'}</b></div>`:''}</div>
+ </div><div class="stack">${verlaufCard('Verlauf',leadPlan(),`<ul class="timeline">${l.log.map(e=>`<li>${esc(e.t)}<small>${e.at}</small></li>`).join('')}</ul>`,l.rejected?'Nicht qualifiziert: Absage mit Begründung senden oder zur Wiedervorlage stellen.':'')}${notesCard()}</div></div>`}
+function crmAccounts(){return `<div class="chdr"><div><h2>Partner</h2><div class="sub">150 aktive Vertriebspartner · Auszug</div></div></div><div class="card" style="padding:0"><table><tr><th>Partner</th><th>Ort</th><th>Land</th><th>Sprache</th><th>Preisliste</th><th>ERP-Nr.</th><th>Betreuung</th></tr>
+ ${S.account?`<tr class="click hl" data-a="crm" data-v="account"><td><b>Bianchi Ofenbau SA</b> <span class="pill p-ember">neu</span></td><td>Locarno</td><td>CH</td><td>Italienisch</td><td>CH-B · CHF</td><td>CH-0042</td><td>Giulia Rossi</td></tr>`:''}
+ ${SEED_ACC.map(r=>`<tr title="Beispieldatensatz"><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td></tr>`).join('')}</table></div>
+ <p class="note" style="margin-top:10px">Land, Sprache, Preisliste und ERP-Nummer kommen aus dem ERP und sind im CRM nur lesbar. So gibt es keine zweite Wahrheit.</p>`}
+function crmAccount(){if(!S.account)return `<div class="empty">Marco ist noch kein Partner. Zuerst Kapitel 1 abschliessen.</div>`;S._accSeen=true;
+ const ords=partnerOrders('bianchi'),k=S.kase,acts=S.log.filter(e=>e.acc);
+ return `<div class="chdr"><div><div class="sub">Partner-Account</div><h2>Bianchi Ofenbau SA</h2><div class="sub">Via Cittadella 12 · 6600 Locarno · Schweiz</div></div><div class="acts"><span class="pill p-ok">Aktiv</span><span class="pill">ERP CH-0042</span></div></div>
+ ${notesBanner()}${S.opp?sfPath('opp',oppStages(),oppIdx(),{title:`Verkaufschance · ${esc(S.opp.name)} · ${S.opp.amount}`}):''}
+ <div class="cgrid"><div class="stack">
+ <div class="card"><h4>Stammdaten <span class="tag t-sim">aus ERP · nur lesen</span></h4><div class="kv"><span>Land / Sprache</span><b>Schweiz / Italienisch<span class="lock">ERP</span></b><span>Preisliste</span><b>CH-B · CHF<span class="lock">ERP</span></b><span>Zuständig</span><b>Giulia Rossi · Partnerbetreuung Locarno</b><span>Stellvertretung</span><b>Luca Ferrari</b><span>Service</span><b>Sofia Keller · Service Chur</b><span>Marketing</span><b>${S.mkt.optout?'<span class="pill p-err">abgemeldet</span>':'<span class="pill p-ok">Berechtigung ja</span>'} ${S.mkt.sent?(S.mkt.orders?'Journey Heizsaison: gestoppt (Bestellung)':'Journey Heizsaison: aktiv'):''}</b></div></div>
+ <div class="card"><h4>Kontakte</h4><table><tr><th>Name</th><th>Rolle</th><th>E-Mail</th><th>Portal</th></tr><tr><td>Marco Bianchi</td><td>Inhaber</td><td>marco@bianchi-ofenbau.ch</td><td><span class="pill">${S.phase==='März 2026'?'Stufe 3':'aktiv'}</span></td></tr><tr><td>Sara Bianchi</td><td>Einkauf</td><td>sara@bianchi-ofenbau.ch</td><td><span class="pill">${S.phase==='März 2026'?'Stufe 3':'eingeladen'}</span></td></tr></table></div>
+ <div class="card"><h4>Bestellungen <span class="tag t-sim">Leseansicht aus ERP</span></h4>${ords.length?`<table><tr><th>Auftrag</th><th>Positionen</th><th>Betrag</th><th>Status</th></tr>${ords.map(o=>`<tr><td>${o.erp||o.tx}</td><td>${itemsText(o.items)}${o.via?' <span class="pill p-ember">Heizsaison-Mail</span>':''}${o.warranty?' <span class="pill">Garantie</span>':''}</td><td>${money(o.total,o.cur)}</td><td><span class="pill ${o.status==='pending'?'p-err':o.status==='delivered'?'p-ok':'p-blue'}">${TP.de.st[o.status]}</span></td></tr>`).join('')}</table>`:'<div class="small muted">Noch keine Bestellungen.</div>'}</div>
+ <div class="card"><h4>Servicefälle</h4>${k?`<table><tr><th>Fall</th><th>Thema</th><th>Status</th><th>Zuständig</th></tr><tr class="click" data-a="crm" data-v="case"><td>S-204</td><td>Glasbruch Alpin 80 · Ascona</td><td><span class="pill p-blue">${CASE_DE[k.status]}</span></td><td>${k.owner}</td></tr>${S.extraCases.filter(c=>c.partner==='bianchi').map(c=>`<tr><td>${c.id}</td><td>${esc(c.desc)}</td><td><span class="pill p-blue">${CASE_DE[c.status]}</span></td><td>Service-Eingang</td></tr>`).join('')}</table>`:'<div class="small muted">Keine Servicefälle.</div>'}</div>
+ ${S.endReqs.length?`<div class="card"><h4>An Partner weitergeleitete Endkunden-Anfragen</h4>${S.endReqs.map(r=>`<div class="crit"><span class="ic y">→</span><span>${esc(r.topic)} · PLZ-Region Locarno<br><span class="small muted">${r.at} · Endkundendaten nur zur Weiterleitung, mit Einwilligung</span></span></div>`).join('')}</div>`:''}
+ </div><div class="stack">${notesCard()}${verlaufCard('Aktivitäten',accPlan(),`<ul class="timeline">${acts.slice(0,14).map(e=>`<li>${sysTag(e.from)} ${esc(e.text)}<small>${e.at}</small></li>`).join('')}</ul>`)}
+ <div class="card"><h4>Wer sieht was</h4><div class="small">Partnerbetreuung, Service und Vertriebsleitung sehen den ganzen Account. Marketing sieht Kontakt, Sprache und Berechtigung. Ab Stufe 3 sieht Marco im Portal nur eigene Bestellungen und Fälle.</div></div></div></div>`}
+function crmCases(){const k=S.kase;return `<div class="chdr"><div><h2>Servicefälle</h2><div class="sub">Eingang service@caleira.ch, Portal und Telefon</div></div></div><div class="card" style="padding:0"><table><tr><th>Fall</th><th>Partner</th><th>Thema</th><th>Kanal</th><th>Status</th><th>Zuständig</th></tr>
+ ${k?`<tr class="click hl" data-a="crm" data-v="case"><td><b>S-204</b> ${S.crmSeen.case?'':'<span class="pill p-ember">neu</span>'}</td><td>Bianchi Ofenbau SA</td><td>Glasbruch Alpin 80</td><td>E-Mail</td><td><span class="pill ${k.status==='escalated'?'p-err':k.status==='waiting'||k.status==='new'?'p-warn':'p-blue'}">${CASE_DE[k.status]}</span></td><td>${k.owner}</td></tr>`:''}
+ ${S.extraCases.map(c=>`<tr><td>${c.id}</td><td>${esc(c.partner?PARTNERS[c.partner].name:c.pname)}</td><td>${esc(c.desc).slice(0,40)}</td><td>${c.channel||'Portal (Formular)'}</td><td><span class="pill p-blue">${CASE_DE[c.status]}</span></td><td>Service-Eingang</td></tr>`).join('')}
+ ${SEED_CASES.map(r=>`<tr title="Beispieldatensatz"><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[0]==='S-198'?'E-Mail':'Portal'}</td><td><span class="pill ${r[3]==='waiting'?'p-warn':r[3]==='solved'?'p-ok':'p-blue'}">${CASE_DE[r[3]]}</span>${r[5]?`<br><span class="small muted">${r[5]}</span>`:''}</td><td>${r[4]}</td></tr>`).join('')}</table></div>
+ ${k?'':'<p class="small muted" style="margin-top:10px">Kapitel 4 startet mit Marcos E-Mail im Postfach (Partnerportal → E-Mail-Postfach).</p>'}`}
+function crmCase(){const k=S.kase;if(k)S._caseOpened=true;if(!k)return `<div class="empty">Noch kein Fall. Marco schreibt zuerst eine E-Mail (Partnerportal → E-Mail-Postfach).</div>`;
+ const order=k.order||caseOrder();const steps=['new','waiting','complete','progress','solved','closed'];const cur=k.status==='escalated'?3:steps.indexOf(k.status);
+ const have=[['Partner','Bianchi Ofenbau SA','Absender-Adresse = Kontakt im CRM',.99],['Bestellung',order,'Bianchis Aufträge mit Alpin 80, zuletzt geliefert',.86],['Produkt','Alpin 80','Text: «stufa Alpin 80»',.97],['Problem','Glasbruch (Scheibe gesprungen)','Text: «vetro … si è crepato»',.95],['Endkunde','Rusconi, Ascona','Text',.9],['Priorität','hoch','«senza riscaldamento» + Heizsaison',.88]];
+ return `<div class="chdr"><div><div class="sub">Servicefall S-204 · Kanal E-Mail</div><h2>Glasbruch Alpin 80 · Ascona</h2><div class="sub">Bianchi Ofenbau SA · Marco Bianchi · Italienisch</div></div><div class="acts">${k.escalated?'<span class="pill p-err">Priorität hoch</span>':''}<span class="pill">${k.owner}</span></div></div>
+ ${notesBanner()}${sfPath('case',caseStages(),cur,{esc:k.status==='escalated'})}
+ <div class="cgrid"><div class="stack">
+ <div class="card"><h4>Eingang · E-Mail von Marco <button class="btn sm ghost" style="margin-left:auto" data-a="trde">${S._caseDe?'Original':'Übersetzung DE'}</button></h4><div class="mail">${esc(S._caseDe?MARCO_MAIL.de:MARCO_MAIL.it)}</div><div class="small muted" style="margin-top:6px">Keine Bestellnummer, kein Foto, keine Seriennummer. Heute: 35 % der Fälle sind so unvollständig.</div></div>
+ <div class="card ai"><h4>Automatisch beim Eingang <span class="tag t-pilot">KI · R8 Pilot</span></h4><table class="cmp"><tr><th>Feld</th><th>Vorausgefüllt</th><th>Herleitung</th><th>Sicherheit</th></tr>${have.map(h=>`<tr><td>${h[0]}</td><td><b>${esc(h[1])}</b>${h[0]==='Bestellung'?(k.photo?` <span class="pill p-ok">${k.orderChanged?'vom Partner korrigiert':'vom Partner bestätigt'}</span>`:' <span class="pill p-warn">Bestätigung durch Partner offen</span>'):''}</td><td class="small muted">${h[2]}</td><td style="white-space:nowrap"><span class="conf"><i style="width:${h[3]*100}%"></i></span>${Math.round(h[3]*100)} %</td></tr>`).join('')}</table>
+  <div class="note warn" style="margin-top:10px"><b>Fehlt:</b> Foto des Schadens, Foto vom Typenschild (Seriennummer). <b>Rückfrage nötig: ja</b> → zählt beim KPI als unvollständig bei Eingang (Basis 35 % · Ziel 17 %).</div>
+  <div class="small muted" style="margin-top:8px">Die KI füllt nur vor. Die Rückfrage ist eine feste Vorlage und geht ohne Freigabe sofort raus, die vorausgefüllten Werte prüft und bestätigt Marco im Formular. Unter 80 % Sicherheit bleibt ein Feld leer, Marco wählt dann aus der Liste (wie im MVP ohne KI). Die KI entscheidet nie über Garantie.</div></div>
+ <div class="card"><h4>Rückfrage an Marco <span class="pill p-ok" style="margin-left:auto">automatisch gesendet · ${k.reqAt}</span></h4><div class="mail">${esc(REQ_MAIL(order).it)}</div><div class="small muted" style="margin-top:6px">DE: Fall S-204 ist erfasst. Für den Versand der Scheibe fehlen noch ein Foto des Schadens und ein Foto vom Typenschild. Bekanntes ist vorausgefüllt, Marco prüft und ergänzt über den Link (ohne Login).</div></div>
+ <div class="card"><h4>Falldaten ${k.photo?'<span class="tag t-mvp">vom Partner bestätigt</span>':'<span class="tag t-pilot">vorausgefüllt, Bestätigung offen</span>'}</h4><div class="kv"><span>Bestellung</span><b>${order} <span class="lock">ERP</span></b><span>Asset</span><b>Alpin 80 · Seriennr. ${k.serial||'<span class="pill p-err">fehlt</span>'}</b><span>Endkunde</span><b>Rusconi, Ascona</b><span>Problem</span><b>Glasbruch beim ersten Einheizen</b></div>
+  <div style="margin-top:10px">${[['Bestellbezug',true],['Produkt',true],['Beschreibung',true],['Foto des Schadens',k.photo],['Foto Typenschild (Seriennummer)',k.photo]].map(([t,ok])=>`<div class="crit"><span class="ic ${ok?'y':'n'}">${ok?'✓':'✗'}</span><span>${t}</span></div>`).join('')}</div>
+  ${k.photo?`<div style="margin-top:8px">${GLASS}</div>`:''}</div>
+ ${k.requested&&!k.photo?`<div class="note warn">Warten auf Partner. Marco prüft die Bestellung und ergänzt die zwei Fotos über den Formular-Link. Nach 1 Arbeitstag ohne Antwort folgt eine automatische Erinnerung.</div>`:''}
+ ${['complete','progress','escalated'].includes(k.status)?`<div class="card"><h4>Zuständigkeit und Bearbeitung</h4><div class="kv"><span>Regel</span><b>Produktgruppe Kaminöfen, Region Süd → Service Chur</b><span>Zuständig</span><b>${k.owner}${k.owner==='Sofia Keller'?' <span class="pill p-ok">automatisch zugewiesen</span>':''}</b><span>Frist</span><b>${k.escalated?'Noch am selben Tag (Eskalation)':'2 Arbeitstage'}</b></div>
+  <div class="row" style="margin-top:10px"><button class="btn blue" data-a="ca" data-v="work" ${k.status!=='complete'?'disabled':''}>Bearbeitung starten</button><button class="btn warnb" data-a="ca" data-v="escalate" ${k.status!=='progress'?'disabled':''}>Ausnahme: eskalieren (Endkunde ohne Wärme)</button></div></div>`:''}
+ ${['progress','escalated'].includes(k.status)?`<div class="card"><h4>Lösung</h4><form data-form="solve"><label class="f">Lösung und nächster Schritt<textarea name="sol" rows="3">Garantiefall (Spannungsriss): Ersatzscheibe A80 per Express, Montage durch Partner, 1 Stunde Montage wird gutgeschrieben.</textarea></label><button class="btn pri">Lösung erfassen, ERP-Auftragsnummer eintragen</button></form></div>`:''}
+ ${k.status==='solved'||k.status==='closed'?`<div class="card"><h4>Abschluss</h4><div class="kv"><span>Lösung</span><b>${esc(k.solution)}</b><span>Ersatzteilauftrag</span><b>${k.erp2} · Garantie · Express</b><span>Bei Eingang</span><b>unvollständig (Rückfrage nötig) <span class="pill p-warn">zählt für KPI 35 → 17 %</span></b><span>Vollständig nach</span><b>${k.completeAt?dur(k.completeAt-k.created):'–'}</b></div><div class="row" style="margin-top:10px"><button class="btn blue" data-a="ca" data-v="notify" ${k.notified?'disabled':''}>Partner informieren (E-Mail IT)</button><button class="btn" data-a="ca" data-v="close" ${!(k.notified&&k.status==='solved')?'disabled':''}>Fall abschliessen</button></div></div>`:''}
+ </div><div class="stack">
+ ${verlaufCard('Verlauf',casePlan(),`<ul class="timeline">${k.log.map(e=>`<li>${esc(e.t)}<small>${e.at}</small></li>`).join('')}</ul>`)}${notesCard()}</div></div>`}
+/* ================= Soll-Verlauf (wie Salesforce-Path) ================= */
+const RW='<span class="rw" title="Beispielwert, legt Caleira fest">Richtwert</span>';
+function leadStages(){const l=S.lead,r=rule(l),cr=criteria(l),sc=cr.filter(c=>c.ok).length,own=esc(l.owner||r.owner),p=esc(l.person);
+ return[
+ {n:'Neu',f:[['Quelle','Website-Formular'],['Sprache',LANGNAME[l.lang]],['Dubletten',l.dups?'zusammengeführt':'kein Treffer']],
+  g:['Quelle, Sprache und Dublettenprüfung kommen automatisch aus dem Formular.','Die automatische Eingangsbestätigung zählt nicht als persönliche Antwort. Die Frist läuft ab Eingang.'],
+  to:{t:'Kriterien prüfen, Qualifizierung bestätigen',who:'Vertriebsinnendienst',soll:'am Eingangstag',rw:1,a:'lq'}},
+ l.rejected?{n:'Nicht qualifiziert',f:[['Bewertung',`${sc}/5`]],g:['Unter 3/5: freundlich absagen und begründen oder zur Wiedervorlage stellen.'],to:{t:'Absage mit Begründung oder Wiedervorlage',who:'Vertriebsinnendienst',soll:'am Eingangstag',rw:1,wait:'manuell'}}:
+ {n:'Qualifiziert',f:[['Bewertung',l.status>=1?`${sc}/5 · ${sc>=4?'A-Lead':'B-Lead'}`:null],['Gebietsschutz',esc(cr[3].d)]],
+  g:['Ab 4/5 A-Lead, 3/5 B-Lead, darunter mit Begründung absagen.','Der Vorschlag kommt automatisch, entscheiden tut ein Mensch.'],
+  to:{t:'Nach Region zuweisen',who:'automatisch nach PLZ',soll:'sofort',a:'la'}},
+ {n:'Zugewiesen',f:[['Zuständig',l.owner?esc(l.owner)+(l.absent&&r.deputy?' (Vertretung)':''):null],['Standort',l.site||r.site],['Stellvertretung',r.deputy||'–']],
+  g:['Persönlich anrufen, nicht nur mailen.','Bei Abwesenheit übernimmt die Stellvertretung. Die Frist läuft ab Eingang weiter.'],
+  to:{t:`${p} anrufen, Erstgespräch vereinbaren`,who:own,soll:'≤ 1 Arbeitstag ab Eingang (KPI)',a:'lt',due:l.status===2?l.due:null,ist:l.firstResp!=null?dur(l.firstResp):null,ok:l.firstResp!=null&&l.firstResp<=1440}},
+ {n:'Erstkontakt',f:[['Erste Antwort',l.firstResp!=null?'nach '+dur(l.firstResp):null],['Termin',l.task?esc(l.task):null]],
+  g:['Im Erstgespräch Fachausweis, Ausstellung und Gebietsschutz prüfen.','Sortiment, Preisliste und Erstausstattung besprechen.','Besonderheiten als Notiz beim Partner festhalten.'],
+  to:{t:'Erstgespräch führen, in Partner umwandeln',who:own,soll:'innert 1 Woche',rw:1,a:'lc'}},
+ {n:'Umgewandelt',f:[['Account',S.account?esc(l.company):S.accStatus?'in Freigabe':null],['Verkaufschance',S.opp?esc(S.opp.name):null]],
+  g:['Der Lead ist abgeschlossen. Weiter geht es in der Verkaufschance.','Notizen und Verlauf gehen mit auf den Partner-Account.']}]}
+function oppIdx(){if(!S.opp)return -1;if(histVisible())return 3;return{'In Freigabe':0,'ERP-Anlage offen':1,'Aktiv':2}[S.accStatus]??0}
+function oppStages(){const own=esc(S.lead?rule(S.lead).owner:'Giulia Rossi'),amt=S.opp?S.opp.amount:'CHF 5’680',oi=oppIdx();return[
+ {n:'Freigabe',f:[['Betrag',amt],['Profil und Gespräch',oi>=0?'geprüft':null]],
+  g:['Die Vertriebsleitung prüft Profil, Erstgespräch und Gebietsschutz.'],
+  to:{t:'Partnerschaft freigeben',who:'Vertriebsleitung',soll:'≤ 2 Arbeitstage nach Erstgespräch',rw:1,a:'lp'}},
+ {n:'Partneranlage ERP',f:[['Antrag ans ERP',oi>=1?'gesendet':null],['ERP-Nummer',S.account?'CH-0042':null]],
+  g:['Im MVP keine schreibende Schnittstelle: Das ERP-Team legt den Partner von Hand an.','Die Nummer kommt über die lesende Schnittstelle ins CRM.'],
+  to:{t:'Partner im ERP anlegen, Willkommensnachricht senden',who:'ERP-Verantwortliche',soll:'≤ 1 Arbeitstag nach Freigabe',rw:1,a:'view',v:'erp',lbl:'ERP-Antrag öffnen →'}},
+ {n:'Angebot',f:[['Preisliste','CH-B · CHF'],['Umfang','2 × Alpin 80 für die Ausstellung']],
+  g:['Erstausstattung so planen, dass die Ausstellung vor der Heizsaison steht.','Preise kommen aus der Preisliste im ERP.'],
+  to:{t:'Angebot Erstausstattung senden, Erstbestellung erfassen',who:own,soll:'vor der Heizsaison',rw:1}},
+ {n:'Gewonnen',f:[['Erstbestellung',histVisible()?'CH-1031 · 14.04.2026':null],['Betrag',amt]],
+  g:['Der Partner ist aktiv. Ab August folgt die Heizsaison-Journey.']}]}
+function caseCur(k){return k.status==='escalated'?3:['new','waiting','complete','progress','solved','closed'].indexOf(k.status)}
+function caseStages(){const k=S.kase,c=caseCur(k);return[
+ {n:'Neu',f:[['Kanal','E-Mail (E-Mail-to-Case)'],['Partner','Bianchi Ofenbau SA'],['KI-Vorschlag','Bestellung, Produkt, Problem']],
+  g:['Der Fall wird aus der E-Mail angelegt, die KI (Pilot) füllt vor.','Im Service muss hier niemand etwas tun.'],
+  to:{t:'Rückfrage mit Link automatisch senden',who:'automatisch',soll:'sofort'}},
+ {n:'Angaben fehlen',f:[['Fehlt',k.photo?'nichts mehr':'Foto Schaden, Foto Typenschild'],['Bestellung',k.photo?(k.orderChanged?'vom Partner korrigiert':'vom Partner bestätigt'):'Bestätigung offen']],
+  g:['Die Rückfrage ist eine feste Vorlage und geht ohne Freigabe sofort raus.','Nach 1 Arbeitstag ohne Antwort folgt eine automatische Erinnerung.'],
+  to:{t:'Marco prüft die Bestellung und ergänzt zwei Fotos',who:'Partner (Marco)',soll:'≤ 1 Arbeitstag, sonst Erinnerung',wait:'wartet auf Partner',ist:k.completeAt?dur(k.completeAt-k.created):null,ok:!!k.completeAt&&k.completeAt-k.created<=1440}},
+ {n:'Vollständig',f:[['Zuständig',c>=2?esc(k.owner):null],['Regel','Kaminöfen, Region Süd → Service Chur']],
+  g:['Die Zuweisung läuft nach Regel, Marco bekommt automatisch eine Status-Mail.'],
+  to:{t:'Bearbeitung starten',who:'Sofia Keller',soll:'am selben Tag',rw:1,a:'ca',v:'work'}},
+ {n:k.status==='escalated'?'Eskaliert':'In Bearbeitung',f:[['Priorität',c>=3?(k.escalated?'hoch':'normal'):null],['Garantie',k.solution?'ja':c>=3?'wahrscheinlich':null]],
+  g:['Endkunde ohne Wärme in der Heizsaison: eskalieren, Antwort noch am selben Tag.','Die KI entscheidet nie über Garantie.'],
+  to:{t:'Garantie prüfen, Ersatzteilauftrag im ERP erfassen',who:c>=3?esc(k.owner):'Sofia Keller',soll:k.escalated?'noch am selben Tag (Eskalation)':'≤ 2 Arbeitstage',wait:'Lösung unten erfassen'}},
+ {n:'Gelöst',f:[['Ersatzteilauftrag',k.erp2?k.erp2+' · Garantie':null],['Partner informiert',k.notified?'ja':null]],
+  g:['Marco in seiner Sprache informieren, erst dann abschliessen.'],
+  to:{t:'Marco informieren, Fall abschliessen',who:c>=3?esc(k.owner):'Sofia Keller',soll:'am selben Tag',rw:1,a:'ca',v:k.notified?'close':'notify',lbl:k.notified?'✓ Fall abschliessen':'Marco informieren'}},
+ {n:'Geschlossen',f:[['Vollständig nach',k.completeAt?dur(k.completeAt-k.created):null],['Bei Eingang','unvollständig (zählt für KPI)']],
+  g:['Asset-Historie Alpin 80 ist aktualisiert. Der Fall fliesst in die KPI «unvollständig bei Eingang» ein.']}]}
+function sfPath(key,stages,cur,o={}){const n=stages.length,fin=cur>=n-1&&!o.esc;
+ const cls=i=>o.esc&&i===cur?'esc':(i<cur||(fin&&i===cur))?'done':i===cur?'cur':'';
+ const lab=(st,i)=>((i<cur||(fin&&i===cur))?'✓ ':'')+st.n;
+ if(o.compact){const nx=!fin&&stages[cur]&&stages[cur].to;
+  return `<div class="sfp compact">${o.title?`<div class="sfp-title">${o.title}</div>`:''}<div class="sfp-steps">${stages.map((st,i)=>`<span class="${cls(i)}">${lab(st,i)}</span>`).join('')}</div><div class="sfp-now">${fin?`<b>Ziel erreicht:</b> ${stages[n-1].n}`:`Sie sind hier: <b>${stages[cur].n}</b>${nx?` &nbsp;·&nbsp; Als Nächstes: <b>${nx.t}</b> <span class="pcmuted">(${nx.who} · Soll ${nx.soll}${nx.rw?', Richtwert':''})</span>`:''}`}</div></div>`}
+ const sel=Math.min(n-1,Math.max(0,S.pathSel[key]??cur)),open=S.pathOpen[key]!==false,s=stages[sel],to=!fin&&stages[cur]&&stages[cur].to;
+ const btn=!to?'':to.a?`<button class="btn blue sm" style="flex:none" data-a="${to.a}" data-v="${to.v||''}" title="${to.t}">${to.lbl||'✓ Phase abschliessen'}</button>`:`<span class="pill ${to.wait?'p-warn':''}" style="flex:none">${to.wait||'läuft automatisch'}</span>`;
+ const state=sel<cur||(fin&&sel===cur)?'done':sel===cur?(o.esc?'esc':'cur'):'fut';
+ const soll=s.to?`<b>${s.to.t}</b><div class="small muted" style="margin-top:2px">${s.to.who}</div><div style="margin-top:8px"><span class="pill p-blue">Soll: ${s.to.soll}</span>${s.to.rw?RW:''}</div><div style="margin-top:6px">${state==='done'?`<span class="pill p-ok">✓ erledigt${s.to.ist?' nach '+s.to.ist:''}${s.to.ist&&s.to.ok?' · im Soll':''}</span>`:state==='fut'?'<span class="pill">noch nicht erreicht</span>':`<span class="pill ${state==='esc'?'p-err':'p-warn'}">läuft · hier stehen wir</span>${s.to.due?`<div class="small muted" style="margin-top:4px">fällig bis ${s.to.due}</div>`:''}`}</div>`:`<b>Ziel des Verlaufs</b><div style="margin-top:6px">${state==='done'?'<span class="pill p-ok">✓ erreicht</span>':'<span class="pill">noch nicht erreicht</span>'}</div>`;
+ return `<div class="sfp">${o.title?`<div class="sfp-title">${o.title}</div>`:''}<div class="sfp-bar"><button class="sfp-tog" data-a="ptog" data-v="${key}" title="Details ein- oder ausblenden">${open?'▾':'▸'}</button><div class="sfp-steps">${stages.map((st,i)=>`<button class="${cls(i)} ${i===sel&&sel!==cur?'sel':''}" data-a="psel" data-v="${key}:${i}" title="${i===cur?'Aktuelle Phase':'Phase ansehen'}: ${st.n}">${lab(st,i)}</button>`).join('')}</div>${btn}</div>
+ ${open?`<div class="sfp-detail"><div class="sfp-head">Phase ${sel+1} von ${n}: <b>${s.n}</b>${sel!==cur?` <span class="pill">Vorschau</span><button data-a="psel" data-v="${key}:${cur}">Zur aktuellen Phase</button>`:''}</div><div><h5>Wichtige Felder</h5><div class="kv">${s.f.map(([k,v])=>`<span>${k}</span><b>${v==null?'<span class="muted" style="font-weight:400">offen</span>':v}</b>`).join('')}</div></div><div><h5>Hinweise zum Erfolg</h5><ul>${s.g.map(x=>`<li>${x}</li>`).join('')}</ul></div><div><h5>Soll in dieser Phase</h5>${soll}</div></div>`:''}</div>`}
+function itemsFrom(stages,cur,rec){const out=[];for(let i=Math.max(cur,0);i<stages.length;i++)if(stages[i].to)out.push({...stages[i].to,rec});return out}
+function leadPlan(){const l=S.lead,a=itemsFrom(leadStages(),l.rejected?1:l.status,'');return l.rejected?a.slice(0,1):a.concat(itemsFrom(oppStages(),Math.max(oppIdx(),0),'Verkaufschance'))}
+function accPlan(){let a=S.opp?itemsFrom(oppStages(),oppIdx(),'Verkaufschance'):[];if(histVisible()&&!S.mkt.sent&&!S.mkt.optout)a.push({t:'Heizsaison-Journey: Mail in Partnersprache',who:'Marketing, automatisch',soll:'8 Wochen vor Saisonstart',rec:'Marketing'});if(S.kase&&S.kase.status!=='closed')a=itemsFrom(caseStages(),caseCur(S.kase),'Fall S-204').concat(a);return a}
+function casePlan(){return itemsFrom(caseStages(),caseCur(S.kase),'')}
+function planHTML(items,empty){if(!items.length)return `<div class="small muted" style="margin:0 0 14px">${empty||'Keine offenen Schritte. Der Soll-Verlauf ist abgeschlossen.'}</div>`;
+ return `<ul class="timeline plan">${items.map((x,i)=>`<li class="${i===0?'next':''}">${i===0?'<span class="pill p-blue" style="margin-right:4px">Nächster Schritt</span>':''}<b>${x.t}</b>${x.rec?` <span class="pill">${x.rec}</span>`:''}<small>${x.who} · Soll: ${x.soll}${x.rw?' (Richtwert)':''}${i===0&&x.due?' · fällig bis '+x.due:''}</small></li>`).join('')}</ul>`}
+function verlaufCard(title,items,doneHTML,empty){return `<div class="card"><h4>${title}</h4><div class="tlsec">Als Nächstes · Soll-Verlauf</div>${planHTML(items,empty)}<div class="tlsec">Erledigt</div>${doneHTML}</div>`}
+
+/* ================= Notizen beim Partner ================= */
+function noteSeed(t,b,pin,by,src){S._nid=(S._nid||0)+1;S.notes.unshift({id:'N'+S._nid,t,b,pin:!!pin,by:by||'Caleira',src,at:stamp()})}
+function noteAdd(t,b,pin){t=String(t||'').trim()||'Notiz';b=String(b||'').trim();if(!b){toast('Bitte einen Text für die Notiz eingeben.');return false}
+ const src=S.crm.tab==='case'?'Fall S-204':S.crm.tab==='lead'&&S.lead?'Lead '+S.lead.id:'Partner-Account';noteSeed(t,b,pin,crmUser()[0],src);S.noteForm=false;S._noteAdded=true;
+ addLog('CRM','CRM',`Notiz «${t}» beim Partner erfasst${pin?' und als wichtig angeheftet':''}`,{acc:true,adv:1});return true}
+function notesSorted(){return [...S.notes].sort((a,b)=>b.pin-a.pin)}
+function notesTiles(ns,ro){return `<div class="ntiles">${ns.map(n=>`<div class="ntile ${n.pin?'pin':''}"><div class="nth"><b>${esc(n.t)}</b>${n.pin?'<span class="pill p-warn">Wichtig</span>':''}</div><div class="ntb">${esc(n.b)}</div><div class="ntf"><span><b style="color:var(--ink2);font-weight:600">${esc(n.by)}</b> · ${n.at} · ${esc(n.src)}</span>${ro?'':`<span class="nact"><button data-a="npin" data-v="${n.id}">${n.pin?'Lösen':'Anheften'}</button><button data-a="ndel" data-v="${n.id}">Entfernen</button></span>`}</div></div>`).join('')}</div>`}
+function notesCard(){const ns=notesSorted();
+ return `<div class="card"><h4>Notizen <span class="cnt2">${ns.length}</span><button class="btn sm" style="margin-left:auto" data-a="nform">${S.noteForm?'Abbrechen':'+ Neue Notiz'}</button></h4>
+ ${S.noteForm?`<form data-form="note" class="nform"><input name="title" placeholder="Titel, z. B. Lieferung" maxlength="60"><textarea name="body" rows="3" placeholder="Was sollen alle beim Partner wissen?"></textarea><label class="chk"><input type="checkbox" name="pin"> Als wichtig anheften (erscheint auch im Lead und im Servicefall)</label><button class="btn blue sm">Notiz speichern</button></form>`:''}
+ ${ns.length?notesTiles(ns):'<div class="small muted">Noch keine Notizen. Besonderheiten zum Partner hier festhalten, damit Vertrieb und Service sie sehen.</div>'}</div>`}
+function notesBanner(){const p=S.notes.filter(n=>n.pin);if(!p.length)return'';return `<div class="nbanner"><b>Wichtig zu diesem Partner</b>${p.map(n=>`<span><b>${esc(n.t)}:</b> ${esc(n.b)}</span>`).join('')}</div>`}
+function pcPath(){if(!PITCH||!S.lead)return'';const i=PITCH.i;if(i>=4&&i<=6)return sfPath('lead',leadStages(),S.lead.status,{compact:1});if(i>=8&&S.opp)return sfPath('opp',oppStages(),oppIdx(),{compact:1,title:'Verkaufschance · '+esc(S.opp.name)});return''}
+function aiCompare(){return `<table class="cmp"><tr><th></th><th>Ohne KI: Pflichtformular</th><th>Mit KI-Assistent</th></tr>
+ <tr><td>Daten</td><td>Formularfelder, Bestellungen aus ERP</td><td>zusätzlich E-Mail-Text, Anhänge, frühere Fälle</td></tr>
+ <tr><td>Kontrolle</td><td>Partner füllt Pflichtfelder aus</td><td>KI füllt vor, Partner bestätigt im Formular. Unter 80 % leer. Rückfrage als feste Vorlage, nicht von der KI geschrieben.</td></tr>
+ <tr><td>Nutzen</td><td>Fälle über das Portal sind sofort vollständig</td><td>Auch E-Mails und Anrufe: Lücken sofort erkannt, Rückfrage in Partnersprache in 1 statt rund 12 Minuten (Annahme)</td></tr>
+ <tr><td>Grenzen</td><td>Hilft nicht, wenn Partner per Mail oder Telefon melden</td><td>Fehlzuordnung möglich, laufende Kosten, Datenschutzprüfung. Entscheidet nie über Garantie.</td></tr>
+ <tr><td>Stufe</td><td><span class="tag t-mvp">MVP</span></td><td><span class="tag t-pilot">Pilot nach MVP</span></td></tr></table>
+ <div class="note blue" style="margin-top:10px"><b>Empfehlung:</b> Pflichtformular im MVP. KI-Assistent als Pilot mit 100 echten, anonymisierten Fällen: mindestens 90 % richtig, kein kritischer Fehler, 20 % weniger Bearbeitungszeit. Sonst Verzicht.</div>`}
+
+/* ================= Marketing ================= */
+function vMarketing(){S.mkt.viewed=true;const m=S.mkt,acc=S.account;const lang=m.lang,mail=mailHeiz(lang);
+ const marcoOrdered=S.orders.some(o=>o.via);const marcoStop=!acc?'kein Partner':m.optout?'gestoppt: abgemeldet':marcoOrdered?'gestoppt: Bestellung':(S.kase&&S.kase.escalated&&S.kase.status!=='closed')?'pausiert: eskalierter Fall':m.sent?'gesendet':'im Segment';
+ const rec=[[acc?'Marco Bianchi':'(Marco noch kein Partner)','Locarno','IT','14.04.',marcoStop],['Claire Moreau','Paris','FR','02.05.',m.sent?'gesendet':'im Segment'],['Reto Caduff','Chur','DE','11.05.',m.sent?'gesendet':'im Segment'],['Paolo Neri','Lugano','IT','06.05.','Kontrollgruppe'],['Ofenhaus Brunner','Winterthur','DE','30.07.','nicht im Segment']];
+ return win('PartnerConnect · Marketing-Journey (Salesforce Marketing)',`<span class="tag t-s2">R3 · Stufe 2</span>`,`<div class="mk"><div class="stack">
+ <div class="card"><h4>Journey «Heizsaison 2026 · Partner» <span class="tag ${m.sent?'t-mvp':'t-sim'}">${m.sent?'läuft':'Entwurf'}</span></h4>
+ <div class="flow"><div class="node"><b>Segment</b>Aktive Fachpartner (ERP-Status aktiv) mit Marketing-Berechtigung, keine Bestellung seit 90 Tagen. <span class="pill">38 Partner · 21 DE · 7 IT · 10 FR</span></div><div class="arrow"></div>
+ <div class="node"><b>Auslöser</b>8 Wochen vor Saisonstart (1. Oktober) → Versand 6. August</div><div class="arrow"></div>
+ <div class="node"><b>Prüfregeln vor Versand</b>Berechtigung vorhanden · keine Bestellung seit Auslösung · kein eskalierter Servicefall offen · max. 1 Mail pro 14 Tage</div><div class="arrow"></div>
+ <div class="node"><b>E-Mail</b>In der Sprache des Partners, Absender: persönliche Ansprechperson, Link direkt in den Portal-Katalog</div><div class="arrow"></div>
+ <div class="node"><b>Nach 10 Tagen ohne Reaktion</b>Keine zweite Mail, sondern Aufgabe an die Partnerbetreuung: kurzer Anruf</div></div>
+ <div class="row" style="margin-top:12px"><button class="btn pri" data-a="mtrig" ${m.sent||!acc?'disabled':''}>${m.sent?'Ausgelöst am 6. August':'Journey auslösen (Simulation)'}</button><button class="btn warnb" data-a="mopt" ${!m.sent?'disabled':''}>${m.optout?'Abmeldung zurücknehmen':'Ausnahme: Marco meldet sich ab'}</button></div>
+ ${!acc?'<div class="note warn" style="margin-top:8px">Marco ist noch kein Partner. Kapitel 1 abschliessen oder im Leitfaden den Startzustand für Kapitel 2 laden.</div>':''}</div>
+ <div class="card"><h4>Empfänger (Auszug)</h4><table><tr><th>Kontakt</th><th>Ort</th><th>Sprache</th><th>Letzte Bestellung</th><th>Status</th></tr>${rec.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td><span class="pill ${/gestoppt|pausiert/.test(r[4])?'p-err':r[4]==='gesendet'?'p-ok':r[4]==='Kontrollgruppe'?'p-warn':''}">${r[4]}</span></td></tr>`).join('')}</table>
+ <div class="small muted" style="margin-top:8px">Datenbasis: Status und letztes Bestelldatum aus dem ERP, Kontakt, Sprache und Berechtigung aus dem CRM.</div></div>
+ <div class="card"><h4>Erfolgsmessung</h4><div class="kv"><span>Hauptkennzahl</span><b>Bestellungen der Angeschriebenen innert 30 Tagen vs. Kontrollgruppe (4 Partner ohne Mail)</b><span>Nicht als Erfolg</span><b>Öffnungsrate allein</b><span>Marco</span><b>${marcoOrdered?'<span class="pill p-ok">bestellt über Kampagnenlink</span>':m.clicked?'Link geklickt':m.opened?'Mail geöffnet':m.sent?'zugestellt':'–'}</b></div></div></div>
+ <div class="emailbox"><div class="emhead"><div class="row"><span>Vorschau</span><span style="margin-left:auto" class="row">${[['it','IT · an Marco'],['de','DE · Übersetzung'],['fr','FR · an Claire']].map(([k,l])=>`<button class="btn sm ${lang===k?'dark':''}" data-a="mlang" data-v="${k}">${l}</button>`).join('')}</span></div><div style="margin-top:6px"><b style="color:var(--ink)">Betreff:</b> ${esc(mail.subj)}</div><div>Von: ${lang==='fr'?'Julien Martin':'Giulia Rossi'} · Caleira &lt;partner@caleira.ch&gt;</div></div>
+ <div class="embody"><div class="embrand">CALEIRA</div>${esc(mail.body)}\n\n<span class="cta">${esc(mail.cta)}</span>\n\n${esc(mail.sign)}\n\n<span class="small muted" style="text-decoration:underline">${esc(mail.unsub)}</span></div></div></div>`)}
+
+/* ================= Portal ================= */
+function vPortal(){const pm=S.portal.mode;
+ const sw=`<div class="pswitch"><button data-a="pmode" data-v="portal" class="${pm==='portal'?'on':''}">Partnerportal</button><button data-a="pmode" data-v="mail" class="${pm==='mail'?'on':''}">E-Mail-Postfach von Marco ${S.inbox.some(m=>!m.read)?'<span class="pill p-ember">'+S.inbox.filter(m=>!m.read).length+'</span>':''}</button>${S.kase&&S.kase.requested?`<button data-a="pmode" data-v="form" class="${pm==='form'?'on':''}">Formular-Link (S-204)</button>`:''}<span class="small muted" style="margin-left:auto;align-self:center">Sicht des Partners</span></div>`;
+ if(pm==='mail')return win('mail.bianchi-ofenbau.ch · Posta in arrivo',`<span class="tag t-sim">Marcos Mailprogramm</span>`,mailClient(),sw);
+ if(pm==='form')return win('service.caleira.ch/it/s-204 · Link aus der Rückfrage',`<span class="tag t-mvp">R5 · MVP · ohne Login</span>`,linkForm(),sw);
+ return win('partner.caleira.ch/'+S.portal.lang+'/'+(S.portal.logged?S.portal.tab:'login'),`<span class="tag t-s2">R4 · Stufe 3</span>`,portal(),sw)}
+function portal(){const P=S.portal;
+ if(!P.logged){const L=P.lang;return `<div class="portal" style="display:grid;place-items:center;padding:40px"><div class="card" style="width:400px"><div class="logo" style="margin-bottom:4px">CALEIRA</div><div class="small muted" style="margin-bottom:14px">Partnerportal</div>
+  <label class="f">Partner (Demo)<select data-a="ppartner">${Object.values(PARTNERS).map(p=>`<option value="${p.key}" ${P.partner===p.key?'selected':''}>${p.contact} · ${p.name} (${p.country})</option>`).join('')}</select></label>
+  <label class="f">E-Mail<input value="${pp().email}" readonly></label><label class="f">Passwort<input type="password" value="demodemo" readonly></label>
+  ${P.err?`<div class="note err" style="margin-bottom:10px">${P.err}</div>`:''}<button class="btn pri" style="width:100%" data-a="plogin">${TP[L].login}</button>
+  <div class="small muted" style="margin-top:10px">Zugang erst nach Freigabe und ERP-Anlage. Jeder Partner sieht nur eigene Preise, Bestellungen und Fälle.</div></div></div>`}
+ const p=pp(),L=P.lang,t=TP[L],cartN=Object.values(P.cart).reduce((a,b)=>a+b,0);
+ const head=`<div class="phead"><span class="logo">CALEIRA</span><nav>${[['home',t.home],['catalog',t.catalog],['cart',t.cart+(cartN?`<span class="badge">${cartN}</span>`:'')],['orders',t.orders],['service',t.service]].map(([k,l])=>`<button data-a="ptab" data-v="${k}" class="${P.tab===k?'on':''}">${l}</button>`).join('')}</nav><div class="me"><div class="langs">${['de','it','fr'].map(l=>`<button data-a="plang" data-v="${l}" class="${L===l?'on':''}">${l.toUpperCase()}</button>`).join('')}</div><span>${p.contact} · ${p.name}</span><button class="btn sm" data-a="plogout">${t.logout}</button></div></div>`;
+ return `<div class="portal">${head}<div class="pbody">${({home:pHome,catalog:pCatalog,cart:pCart,orders:pOrders,service:pService}[P.tab])()}</div></div>`}
+function pHome(){const p=pp(),t=TP[S.portal.lang],L=S.portal.lang;const ords=partnerOrders(p.key).filter(o=>o.status!=='delivered');const cases=(p.key==='bianchi'&&S.kase&&S.kase.status!=='closed'?1:0)+S.extraCases.filter(c=>c.partner===p.key).length;const reqs=p.key==='bianchi'?S.endReqs:[];
+ return `<h2 class="serif" style="margin:0 0 12px;font-size:26px">${t.welcome}, ${p.first}</h2>
+ ${S.mkt.sent&&!S.mkt.optout?`<div class="banner" style="margin-bottom:14px"><div>${stove(2,90)}</div><div><h3>${t.campaign}</h3></div><button class="btn" style="margin-left:auto" data-a="ptab" data-v="catalog">${t.toCatalog}</button></div>`:''}
+ <div class="grid3"><div class="card"><small class="muted">${t.openOrders}</small><div style="font-size:26px;font-weight:700">${ords.length}</div></div><div class="card"><small class="muted">${t.openCases}</small><div style="font-size:26px;font-weight:700">${cases}</div></div><div class="card"><small class="muted">${t.contact}</small><div style="font-weight:600;margin-top:4px">${p.owner}</div><div class="small muted">${p.key==='bianchi'?'+41 91 000 00 00 · Locarno':'+33 1 00 00 00 00 · Paris'}</div></div></div>
+ ${reqs.length?`<div class="card" style="margin-top:12px"><h4>${t.reqs}</h4>${reqs.map(r=>`<div class="crit"><span class="ic y">→</span><span><b>${esc(r.name)}</b> · ${esc(r.topic)}<br><span class="small muted">${esc(r.email)} · ${t.fromWeb} · ${r.at}</span></span></div>`).join('')}</div>`:''}`}
+function pCatalog(){const p=pp(),L=S.portal.lang,t=TP[L];
+ return `<div class="row" style="margin-bottom:12px"><h2 class="serif" style="margin:0;font-size:24px">${t.catalog}</h2><span class="pill" style="margin-left:auto">${t.priceNote} ${p.pl} · ${p.cur} · ${t.excl} · ERP</span></div>
+ <div class="prods">${PRODUCTS.map(pr=>{const q=S.portal.cart[pr.id]||0;return `<div class="prod"><div class="art">${stove(pr.v,90)}</div><b>${pr.name[L]}</b><div class="small muted">${pr.type[L]}${pr.kw?' · '+pr.kw:''} · ${pr.stock} ${t.stock}</div><div class="row" style="margin:8px 0 10px"><span class="price">${money(pr.price[p.cur],p.cur)}</span><span class="small muted">${t.uvp} ${money(pr.uvp[p.cur],p.cur)}</span></div>${p.cur!=='CHF'?`<div class="small muted" style="margin:-6px 0 10px">${t.refPrice} ${money(pr.price.CHF,'CHF')} · ${t.fxNote} ${FX.q}: 1 CHF = ${FX[p.cur]} ${p.cur}</div>`:''}
+ <div class="row" style="margin-top:auto"><div class="qty"><button data-a="qty" data-v="${pr.id}:-1">−</button><b style="min-width:20px;text-align:center">${q}</b><button data-a="qty" data-v="${pr.id}:1">+</button></div></div></div>`}).join('')}</div>`}
+function pCart(){const p=pp(),L=S.portal.lang,t=TP[L],c=S.portal.cart,ids=Object.keys(c).filter(k=>c[k]>0);
+ if(!ids.length)return `<div class="empty">${t.empty}<br><button class="btn" style="margin-top:10px" data-a="ptab" data-v="catalog">${t.toCatalog}</button></div>`;
+ const tot=orderTotal(Object.fromEntries(ids.map(i=>[i,c[i]])),p.cur);
+ return `<h2 class="serif" style="margin:0 0 12px;font-size:24px">${t.cart}</h2><div class="grid2" style="grid-template-columns:1.3fr .7fr"><div class="card" style="padding:0"><table><tr><th>${t.product}</th><th>${t.qty}</th><th>${t.yourPrice}</th><th></th></tr>${ids.map(i=>`<tr><td>${PROD[i].name[L]}</td><td><div class="qty"><button data-a="qty" data-v="${i}:-1">−</button><b>${c[i]}</b><button data-a="qty" data-v="${i}:1">+</button></div></td><td>${money(PROD[i].price[p.cur]*c[i],p.cur)}</td><td></td></tr>`).join('')}</table></div>
+ <div class="card"><div class="kv" style="grid-template-columns:110px 1fr"><span>${t.total}</span><b style="font-size:18px">${money(tot,p.cur)}</b><span></span><span class="small muted">${t.excl}</span><span>${t.delivery}</span><b>${p.name}, ${p.plz} ${p.city}</b></div><label class="f" style="margin-top:10px">${t.ref}<input data-a="pref" value="${esc(S.portal.ref)}"></label>${S.portal.err?`<div class="note err">${S.portal.err}</div>`:''}<button class="btn pri" style="width:100%" data-a="porder">${t.checkout}</button>${!S.erp.online?'<div class="small" style="color:var(--err);margin-top:6px">Demo-Hinweis: ERP ist gerade offline.</div>':''}</div></div>`}
+function pOrders(){const p=pp(),L=S.portal.lang,t=TP[L],list=partnerOrders(p.key);
+ if(!list.length)return `<div class="empty">${t.noOrders}</div>`;
+ return `<h2 class="serif" style="margin:0 0 12px;font-size:24px">${t.orders}</h2><div class="stack">${list.map(o=>{const idx=o.status==='pending'?0:ORDER_STEPS.indexOf(o.status);return `<div class="card"><div class="row"><b>${o.erp||o.tx}</b><span class="small muted">${esc(o.ref||'')}</span><span style="margin-left:auto" class="price">${money(o.total,o.cur)}</span></div><div class="small muted">${itemsText(o.items,L)}${o.hist?' · '+o.date:''}</div>
+ <div class="track">${ORDER_STEPS.map((s,i)=>`<span class="${o.status==='pending'&&i===1?'err':i<=idx?'ok':''}">${o.status==='pending'&&i===1?t.st.pending:t.st[s]}</span>`).join('')}</div>
+ ${o.status==='pending'?`<div class="note warn" style="margin-top:10px">${t.pending}</div><button class="btn sm" style="margin-top:8px" data-a="presend" data-v="${o.tx}">${t.resend}</button>`:''}</div>`}).join('')}</div>`}
+function pService(){const p=pp(),L=S.portal.lang,t=TP[L],k=p.key==='bianchi'?S.kase:null,ex=S.extraCases.filter(c=>c.partner===p.key);const ords=partnerOrders(p.key).filter(o=>o.erp);
+ return `<div class="row" style="margin-bottom:12px"><h2 class="serif" style="margin:0;font-size:24px">${t.service}</h2><button class="btn" style="margin-left:auto" data-a="pnewcase">${t.newCase}</button></div>
+ ${S.portal.newCase?`<div class="card" style="margin-bottom:12px"><h4>${t.newCase} <span class="tag t-mvp">Pflichtformular · ohne KI</span></h4>${S.portal.caseErr?`<div class="note err" style="margin-bottom:8px">${S.portal.caseErr}</div>`:''}<form data-form="pcase"><div class="grid2"><label class="f">${t.order} *<select name="order"><option value="">${t.pick}</option>${ords.map(o=>`<option>${o.erp}</option>`).join('')}</select></label><label class="f">${t.serial}<input name="serial" placeholder="A80-…"></label></div><label class="f">${t.desc} *<textarea name="desc" rows="2"></textarea></label><label class="chk"><input type="checkbox" name="photo"> ${t.photo} * (Demo: angehängt)</label><label class="chk"><input type="checkbox" name="urgent"> ${t.urgent}</label><button class="btn pri" style="margin-top:8px">${t.submitCase}</button></form></div>`:''}
+ ${!k&&!ex.length?`<div class="empty">${t.noCases}</div>`:''}
+ ${k?`<div class="card"><div class="row"><b>S-204</b><span>Alpin 80 · Rusconi, Ascona</span><span class="pill ${k.status==='waiting'?'p-warn':k.status==='escalated'?'p-err':k.status==='closed'||k.status==='solved'?'p-ok':'p-blue'}" style="margin-left:auto">${t.cs[k.status]}</span></div>
+  ${k.status==='waiting'&&k.requested?`<div class="note warn" style="margin-top:10px"><b>${t.needs}:</b> ${t.photo}, ${t.serial}</div><form data-form="photo" style="margin-top:10px"><div class="grid2"><div class="card" style="text-align:center;padding:10px">${S._photoAttached?GLASS:`<button type="button" class="btn" data-a="attach">${t.upload}</button>`}</div><label class="f">${t.serial}<input name="serial" value="A80-26-04417"></label></div><button class="btn pri" style="margin-top:8px" ${S._photoAttached?'':'disabled'}>${t.sendInfo}</button></form>`:''}
+  ${k.status==='waiting'&&!k.requested?'':''}${k.solution&&k.notified?`<div class="note ok" style="margin-top:10px">${L==='it'?'Vetro di ricambio in espresso, ordine '+k.erp2+' (garanzia).':L==='fr'?'Vitre de rechange en express, commande '+k.erp2+' (garantie).':'Ersatzscheibe per Express, Auftrag '+k.erp2+' (Garantie).'}</div>`:''}</div>`:''}
+ ${ex.map(c=>`<div class="card" style="margin-top:10px"><div class="row"><b>${c.id}</b><span>${esc(c.desc)}</span><span class="pill p-blue" style="margin-left:auto">${t.cs[c.status]}</span></div></div>`).join('')}`}
+const PLATE=`<svg viewBox="0 0 160 110" width="150"><rect width="160" height="110" rx="8" fill="#5a5f63"/><rect x="18" y="20" width="124" height="70" rx="4" fill="#e9e6df" stroke="#999"/><text x="80" y="40" font-size="11" font-weight="700" text-anchor="middle" font-family="Inter" fill="#333">CALEIRA · Alpin 80</text><text x="80" y="58" font-size="9" text-anchor="middle" font-family="Inter" fill="#333">S/N A80-26-04417</text><text x="80" y="74" font-size="8" text-anchor="middle" font-family="Inter" fill="#666">8 kW · EN 13240 · 2026</text></svg>`;
+function linkForm(){const k=S.kase;
+ if(!k||!k.requested)return `<div class="portal" style="padding:40px"><div class="empty">Kein offener Link.</div></div>`;
+ const head=`<div class="logo" style="margin-bottom:2px">CALEIRA</div><div class="small muted" style="margin-bottom:14px">Servizio · Segnalazione S-204 · senza login (link personale)</div>`;
+ if(k.photo)return `<div class="portal" style="display:grid;place-items:center;padding:30px"><div class="card" style="width:560px">${head}<div class="note ok">Grazie, Marco! Ordine ${esc(k.order)} confermato e foto arrivate. Il caso S-204 è completo ed è assegnato al Servizio Chur. Vi teniamo informati.</div></div></div>`;
+ const kv=[['Partner','Bianchi Ofenbau SA'],['Caso','S-204'],['Prodotto','Alpin 80'],['Problema','Vetro rotto'],['Cliente finale','Rusconi, Ascona']];
+ const ords=partnerOrders('bianchi').filter(o=>o.erp&&!o.warranty);if(!ords.some(o=>o.erp===k.order))ords.unshift({erp:k.order,items:{'ALP-80':1}});
+ const slot=(on,a,lbl,img)=>`<div class="card" style="text-align:center;padding:10px"><div class="small" style="margin-bottom:6px"><b>${lbl} *</b></div>${on?img:`<button type="button" class="btn" data-a="${a}">Carica foto</button>`}</div>`;
+ return `<div class="portal" style="display:grid;place-items:center;padding:30px"><div class="card" style="width:560px">${head}
+ <div class="small" style="margin-bottom:6px;color:var(--ink2)">Già compilato</div><div class="kv" style="margin-bottom:12px">${kv.map(([a,b])=>`<span>${a}</span><b>${esc(b)} <span class="pill p-ok">✓</span></b>`).join('')}</div>
+ <form data-form="photo"><input type="hidden" name="serial" value="A80-26-04417">
+ <label class="f">Ordine * <span class="tag t-pilot">proposta KI · 86 %</span><select name="order">${ords.map(o=>`<option value="${esc(o.erp)}" ${o.erp===k.order?'selected':''}>${esc(o.erp)} · ${itemsText(o.items,'it')}${o.date?' · '+esc(o.date):''}</option>`).join('')}</select></label>
+ <div class="small muted" style="margin:-4px 0 10px">Verificate l’ordine proposto. Se non è corretto, sceglietelo dalla lista.</div>
+ <div class="note warn" style="margin-bottom:10px"><b>Mancano ancora:</b> foto del danno, foto della targhetta (numero di serie)</div>
+ <div class="grid2">${slot(S._photoAttached,'attach','Foto del danno',GLASS)}${slot(S._plateAttached,'attach2','Foto della targhetta',PLATE)}</div>
+ <button class="btn pri" style="margin-top:10px;width:100%" ${S._photoAttached&&S._plateAttached?'':'disabled'}>Conferma e invia</button></form>
+ <div class="small muted" style="margin-top:8px">Formular ohne Login (MVP): Der persönliche Link gehört zu Fall S-204. Pilot: Die KI schlägt die Bestellung vor, Marco bestätigt oder korrigiert. Ohne KI oder unter 80 % Sicherheit ist das Feld leer, und Marco wählt aus der Liste. Die Fotos landen direkt in den Feldern des Falls.</div></div></div>`}
+function mailClient(){const P=S.portal,list=S.inbox,cur=list.find(m=>m.id===P.openMail);
+ const compose=P.composing?`<div class="mread"><div class="small muted">A: service@caleira.ch</div><div style="margin:6px 0 10px"><b>Oggetto:</b> Vetro rotto Alpin 80 – urgente</div><div class="mail">${esc(MARCO_MAIL.it)}</div><div class="small muted" style="margin-top:6px">DE: ${esc(MARCO_MAIL.de.replace(/\n+/g,' '))}</div><div class="row" style="margin-top:12px"><button class="btn pri" data-a="sendsvc">Invia</button><button class="btn" data-a="compose">Annulla</button></div></div>`:'';
+ const read=cur?`<div class="mread"><div class="row"><b style="font-size:16px">${esc(cur.subj[P.showDe?'de':'it'])}</b><button class="btn sm" style="margin-left:auto" data-a="mde">${P.showDe?'Originale (IT)':'Übersetzung DE'}</button></div><div class="small muted" style="margin:4px 0 12px">Da: ${esc(cur.from)} · ${cur.at}</div>
+  <div class="mail" style="background:#fff">${cur.kind==='heiz'?'<div class="embrand">CALEIRA</div>':''}${esc(cur.body[P.showDe?'de':'it'])}${cur.cta?`\n\n<button class="btn pri" data-a="mcta" data-v="${cur.ctaV||(cur.ctaCase?'case':'cat')}">${esc(cur.cta[P.showDe?'de':'it'])}</button>`:''}${cur.sign?'\n\n'+esc(cur.sign[P.showDe?'de':'it']):''}${cur.unsub?`\n\n<a href="#portal" class="small muted" data-a="munsub">${esc(cur.unsub[P.showDe?'de':'it'])}</a>`:''}</div></div>`:'';
+ return `<div class="mailclient"><div class="mlist"><div style="padding:10px 14px;border-bottom:1px solid var(--line)"><button class="btn pri sm" data-a="compose" ${S.kase||!S.account?'disabled':''} title="${!S.account?'Marco ist noch kein Partner':''}">Nuova e-mail al servizio</button></div>${list.length?list.map(m=>`<div class="mitem ${m.read?'':'unread'} ${P.openMail===m.id&&!P.composing?'on':''}" data-a="mopen" data-v="${m.id}"><b>${esc(m.subj.it)}</b><small>${esc(m.from)} · ${m.at}</small></div>`).join(''):'<div class="empty small">Keine Mails.</div>'}</div>
+ <div>${compose||read||'<div class="empty">Mail auswählen.</div>'}</div></div>`}
+
+/* ================= ERP ================= */
+function vERP(){const e=S.erp,ords=[...S.orders,...(histVisible()?[HIST]:[])];
+ return win('erp.caleira.local · ERP (bestehend) · Integrationsmonitor',`<span class="tag t-mvp">R7 · MVP</span><span class="tag t-sim">simuliert</span>`,`<div class="erp">${S.accStatus==='ERP-Anlage offen'?`<div class="card" style="margin-bottom:12px;border-color:#c8501e"><h4>Offener Antrag · ${esc(S.lead.company)}</h4><p>Freigabe durch Vertrieb liegt vor. ERP-Stammdaten manuell anlegen; Partnernummer wird anschliessend gelesen.</p><button class="btn pri" data-a="lerp">ERP-Partner CH-0042 manuell anlegen</button></div>`:S.account?'<div class="note ok" style="margin-bottom:12px">Partnerstamm CH-0042 aktiv · im CRM lesbar. <button class="btn sm" data-a="crm" data-v="account">Partnerübersicht öffnen →</button></div>':''}<div class="note" style="margin-bottom:12px">Das ERP von Caleira bleibt bestehen und ist führend für Produkte, Preise, Partnerstammdaten und Bestellungen. Salesforce liest diese Daten und übergibt neue Partner und Aufträge über eine Integrationsschicht.</div>
+ <div class="grid2"><div class="card"><h4>Schnittstelle CRM/Portal ↔ ERP</h4><div class="row"><span><span class="light" style="background:${e.online?'#2f9e5b':'#d23b2b'}"></span><b>${e.online?'Verbunden':'Nicht erreichbar'}</b></span><button class="btn sm ${e.online?'warnb':'blue'}" style="margin-left:auto" data-a="erptog">${e.online?'Ausnahme: Ausfall simulieren':'Verbindung wiederherstellen'}</button></div>
+ <div class="small muted" style="margin-top:8px">Jede Übertragung hat eine Transaktions-ID. Fehler: automatischer Retry 3× alle 5 Minuten, danach Fehlerliste mit Zuständigkeit (IT). Doppelte IDs werden ignoriert.</div></div>
+ <div class="card"><h4>Warteschlange / Fehlerliste</h4>${e.queue.length?`<table><tr><th>Transaktion</th><th>Typ</th><th>Versuche</th><th></th></tr>${e.queue.map(q=>`<tr><td>${q.tx}</td><td>Auftrag</td><td>${q.tries}</td><td><button class="btn sm blue" data-a="eretry" data-v="${q.tx}">Erneut übertragen</button></td></tr>`).join('')}</table>`:'<div class="small muted">Leer.</div>'}</div></div>
+ <div class="card" style="margin-top:12px"><h4>Aufträge</h4><table><tr><th>Auftrag</th><th>Transaktion</th><th>Partner</th><th>Positionen</th><th>Betrag</th><th>Erfassung</th><th>Status</th><th></th></tr>
+ ${ords.map(o=>{const i=ORDER_STEPS.indexOf(o.status);return `<tr><td>${o.erp||'–'}</td><td>${o.tx}</td><td>${PARTNERS[o.partner].name}</td><td>${itemsText(o.items)}</td><td>${money(o.total,o.cur)}</td><td>${o.hist?'Portal-Vorläufer (Testdaten)':'automatisch (Portal/CRM)'}</td><td><span class="pill ${o.status==='pending'?'p-err':o.status==='delivered'?'p-ok':'p-blue'}">${o.status==='pending'?'nicht übertragen':TP.de.st[o.status]}</span></td><td>${!o.hist&&i>=1&&i<4?`<button class="btn sm" data-a="eadv" data-v="${o.tx}">→ ${TP.de.st[ORDER_STEPS[i+1]]}</button>`:''}</td></tr>`}).join('')}
+ <tr><td>CH-1049</td><td>–</td><td>Caduff Ofenbau AG</td><td>3 × Dichtungsset A80</td><td>CHF 117</td><td><span class="pill p-warn">manuell aus E-Mail (12 min)</span></td><td><span class="pill p-ok">Geliefert</span></td><td></td></tr>
+ <tr><td>DE-2211</td><td>–</td><td>Kaminbau Nordlicht GmbH</td><td>1 × Rocca 60</td><td>EUR 3’521</td><td><span class="pill p-warn">manuell aus Excel (12 min)</span></td><td><span class="pill p-blue">Versandt</span></td><td></td></tr></table>
+ <div class="small muted" style="margin-top:6px">Heute werden 40 % der 1’200 Bestellungen pro Monat manuell übertragen (je 12 Minuten, also 96 Stunden im Monat).</div></div>
+ <div class="grid2" style="margin-top:12px"><div class="card"><h4>Wer führt welche Daten</h4><table><tr><th>Daten</th><th>Führend</th><th>Andere Systeme</th></tr><tr><td>Produkte, Preise, Lager</td><td>ERP</td><td>Portal liest</td></tr><tr><td>Partnerstamm, Nummer</td><td>ERP</td><td>CRM liest, beantragt Neuanlage</td></tr><tr><td>Aufträge, Status</td><td>ERP</td><td>Portal erfasst, CRM/Portal lesen</td></tr><tr><td>Eingebaute Öfen</td><td>ERP</td><td>CRM liest</td></tr><tr><td>Leads, Kontakte, Aktivitäten</td><td>CRM</td><td>–</td></tr><tr><td>Servicefälle</td><td>CRM</td><td>Portal zeigt Status</td></tr><tr><td>Website-Inhalte</td><td>CMS</td><td>–</td></tr><tr><td>Berechtigung, Abmeldung</td><td>CRM</td><td>Marketing liest</td></tr></table></div>
+ <div class="card"><h4>Zugriffsrechte</h4><table><tr><th>Rolle</th><th>Partner</th><th>Aufträge</th><th>Fälle</th><th>Preise</th></tr><tr><td>Partnerbetreuung</td><td>bearbeiten</td><td>lesen</td><td>lesen</td><td>lesen</td></tr><tr><td>Service</td><td>lesen</td><td>lesen</td><td>bearbeiten</td><td>–</td></tr><tr><td>Marketing</td><td>Kontakt, Sprache</td><td>Datum letzte</td><td>–</td><td>–</td></tr><tr><td>Partner (Portal)</td><td>nur eigene</td><td>eigene</td><td>eigene</td><td>eigene Liste</td></tr><tr><td>IT / Admin</td><td>Konfiguration</td><td>Fehlerliste</td><td>–</td><td>–</td></tr></table></div></div>
+ <div class="card" style="margin-top:12px"><h4>Preislisten (Auszug)</h4><table><tr><th>Artikel</th><th>CH-B (CHF)</th><th>EU-B (EUR)</th><th>UVP CH</th></tr>${PRODUCTS.map(p=>`<tr><td>${p.id} · ${p.name.de}</td><td>${num(p.price.CHF)}</td><td>${num(p.price.EUR)}</td><td>${num(p.uvp.CHF)}</td></tr>`).join('')}</table></div></div>`)}
+
+/* ================= Events ================= */
+function go(g){if(!g)return;S.view=g.view;if(g.tab&&g.view==='crm')S.crm.tab=g.tab;if(g.view==='portal'){if(g.mode)S.portal.mode=g.mode;if(g.tab){S.portal.mode='portal';S.portal.tab=g.tab}}if(g.view==='website'&&g.aud)S.web.aud=g.aud;if(g.lang&&g.view==='website')S.web.lang=g.lang;seen()}
+function seen(){if(S.view==='crm'){if(['lead','leads'].includes(S.crm.tab))S.crmSeen.lead=true;if(['case','cases'].includes(S.crm.tab))S.crmSeen.case=true;if(S.crm.tab==='lead'&&S.lead)S.leadOpened=true;if(S.crm.tab==='account'&&S.account)S._accSeen=true;if(S.crm.tab==='case'&&S.kase)S._caseOpened=true}if(S.view==='marketing')S.mkt.viewed=true}
+function act(a,v,el){const P=S.portal;if(a!=='psel'&&a!=='ptog')S.pathSel={};
+ switch(a){
+ case'psel':{const[k,i]=v.split(':');S.pathSel[k]=+i;S.pathOpen[k]=true;break}
+ case'ptog':S.pathOpen[v]=S.pathOpen[v]===false;break;
+ case'nform':S.noteForm=!S.noteForm;break;
+ case'npin':{const n=S.notes.find(x=>x.id===v);if(n)n.pin=!n.pin;break}
+ case'ndel':S.notes=S.notes.filter(x=>x.id!==v);break;
+ case'pitchstart':startPitch();return;
+ case'view':S.view=v;seen();break;
+ case'guide':S.guide=!S.guide;break;
+ case'reset':{const g=S.guide;S=fresh();S.guide=g;break}
+ case'chap':S.chapter=+v;break;
+ case'step':{const[i,j]=v.split('.').map(Number);S.chapter=i;const target=i===0&&j===8&&S.accStatus==='ERP-Anlage offen'?{view:'erp'}:CH[i].steps[j].go;go(target);if(target.anchor){render();document.getElementById(target.anchor)?.scrollIntoView({block:'start'});return}break}
+ case'ff':CH[+v].ff();S.chapter=+v;go(CH[+v].steps[0].go);break;
+ case'flow':S.flowOpen=!S.flowOpen;break;
+ case'aud':S.web.aud=v;S.web.err='';break;
+ case'wlang':S.web.lang=v;break;
+ case'cms':S.web.cms=!S.web.cms;break;
+ case'scrollto':{const t=document.getElementById(v);if(t)t.scrollIntoView({behavior:'smooth',block:'start'});return}
+ case'partnersend':sendPartnerForm(el.closest('form'));return;
+ case'sample':{const f=document.querySelector('form[data-form="partner"]');if(!f)return;for(const[k,val]of Object.entries(MARCO)){if(k==='interest'){f.querySelectorAll('input[name=interest]').forEach(c=>c.checked=val.includes(c.value))}else if(val==='on'){f.elements[k].checked=true}else f.elements[k].value=val}return}
+ case'reqto':S.web.reqTo=v;S.web.reqSent=false;break;
+ case'crm':S.view='crm';S.crm.tab=v;seen();break;
+ case'lq':leadQualify();break;case'la':leadAssign();break;case'labs':leadAbsent();break;case'lt':leadTask();break;case'lc':leadConvert();break;case'lp':leadApprove();break;case'lerp':leadCreateERP();break;
+ case'ca':caseAction(v);break;
+ case'cmp':S.aiCompare=!S.aiCompare;if(S.aiCompare)S._cmpSeen=true;break;
+ case'trde':S._caseDe=!S._caseDe;break;
+ case'mtrig':mktTrigger();break;case'mopt':mktOptout();break;case'mlang':S.mkt.lang=v;break;
+ case'pmode':P.mode=v;break;
+ case'plogin':{if(P.partner==='bianchi'&&(!S.account||S.phase==='März 2026')){P.err='Kein aktiver Partnerzugang. Das Portal folgt in Stufe 3.';break}P.logged=true;P.err='';P.lang=pp().lang;P.tab=P.tab||'home';addLog('PORTAL','CRM',`${pp().contact} im Portal angemeldet (Rolle Partner)`,{acc:P.partner==='bianchi'});break}
+ case'plogout':P.logged=false;P.tab='home';break;
+ case'ptab':P.tab=v;P.err='';break;
+ case'plang':P.lang=v;break;
+ case'qty':{const[id,d]=v.split(':');const n=Math.max(0,(P.cart[id]||0)+(+d));if(n)P.cart[id]=n;else delete P.cart[id];break}
+ case'porder':placeOrder();break;
+ case'presend':retry(v,'PORTAL');break;
+ case'pnewcase':P.newCase=!P.newCase;P.caseErr='';break;
+ case'attach':S._photoAttached=true;break;
+ case'attach2':S._plateAttached=true;break;
+ case'mopen':{const m=S.inbox.find(x=>x.id===v);if(m){m.read=true;P.openMail=v;P.composing=false;if(m.kind==='heiz')S.mkt.opened=true}break}
+ case'mde':P.showDe=!P.showDe;break;
+ case'mcta':{if(v==='form'){P.mode='form';break}if(v==='web'){S.view='website';S.web.aud='service';S.web.lang='it';S.web.svcSent=null;S.web.svcErr='';break}P.mode='portal';P.partner='bianchi';P.logged=true;P.lang='it';if(v==='case'){P.tab='service'}else{P.tab='catalog';if(!S.mkt.clicked){S.mkt.clicked=true;addLog('MAIL','PORTAL','Marco klickt den Link in der Heizsaison-Mail → direkt angemeldet im Katalog (Kampagne zugeordnet)',{acc:true})}}break}
+ case'munsub':{if(!S.mkt.optout)mktOptout();toast('Marco ist abgemeldet. Im Marketing-Tab lässt sich das zurücknehmen.');break}
+ case'compose':P.composing=!P.composing;P.openMail=null;break;
+ case'sendsvc':sendServiceMail();break;
+ case'erptog':S.erp.online=!S.erp.online;if(!S.erp.online)S.erp.failSim=true;addLog('ERP','ERP',S.erp.online?'Verbindung zum ERP wiederhergestellt':'Ausfall simuliert: ERP nicht erreichbar',{err:!S.erp.online});break;
+ case'eretry':retry(v,'ERP');break;
+ case'eadv':advanceOrder(v);break;
+ default:return}
+ if(!['chap','step','ff','guide','flow','view','reset'].includes(a))autoChapter();
+ render()}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;if(el.tagName==='SELECT'||el.tagName==='INPUT')return;const a=el.dataset.a;if(el.matches(':disabled'))return;e.preventDefault();act(a,el.dataset.v,el)});
+document.addEventListener('change',e=>{const el=e.target;if(el.dataset.a==='ppartner'){S.portal.partner=el.value;S.portal.lang=pp().lang;S.portal.err='';render()}if(el.dataset.a==='pref'){S.portal.ref=el.value}});
+function showFormError(f,msg){let note=f.querySelector('.submission-error');if(!note){note=document.createElement('div');note.className='note err submission-error';note.setAttribute('role','alert');note.style.margin='8px 0';f.prepend(note)}note.textContent=msg;note.scrollIntoView({block:'nearest'})}
+function formData(f){const fd=new FormData(f),d=Object.fromEntries(fd);d.interest=fd.getAll('interest');return d}
+function sendPartnerForm(f){if(!f)return;const d=formData(f);for(const k of ['company','person','email','city']){if(!String(d[k]||'').trim()){showFormError(f,TW[S.web.lang].required||'Bitte alle Pflichtfelder ausfüllen.');f.elements[k]?.focus();return}}if(!f.elements.email.validity.valid){showFormError(f,'Bitte eine gültige E-Mail-Adresse eingeben.');f.elements.email.focus();return}try{S.web.err='';submitLead(d,S.web.lang);if(S.web.sent==='review'){showFormError(f,S.web.err);return}autoChapter();render();document.getElementById('pform')?.scrollIntoView({block:'start'})}catch(err){console.error(err);showFormError(f,'Anfrage konnte nicht gespeichert werden. Bitte erneut versuchen.')}}
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,k=f.dataset.form,fd=new FormData(f);
+ if(k==='partner'){sendPartnerForm(f);return}
+ if(k==='finder'){S.web.plz=fd.get('plz')||'';S.web.reqTo=null}
+ if(k==='endreq'){if(!fd.get('consent')){toast('Ohne Einwilligung keine Weitergabe.');render();return}const topic=TW[S.web.lang].topics[+fd.get("topic")];if(S.web.reqTo==='bianchi'){S.endReqs.unshift({name:fd.get('name'),email:fd.get('email'),topic,at:stamp()});addLog('WEB','PORTAL',`Endkunden-Anfrage «${topic}» an Bianchi Ofenbau weitergeleitet (mit Einwilligung) · im CRM als Aktivität`,{acc:true})}else addLog('WEB','PORTAL',`Endkunden-Anfrage «${topic}» an Fachpartner weitergeleitet`);S.web.reqSent=true}
+ if(k==='cms'){const L=S.web.lang;S.web.hero[L]=S.web.hero[L]||{};S.web.hero[L][S.web.aud]={h1:fd.get('h1'),sub:fd.get('sub')};S.web.cms=false;addLog('WEB','WEB',`Inhalt geändert im CMS (${LANGNAME[L]}, ${S.web.aud==='home'?'Startseite':'Partnerseite'}) und veröffentlicht`)}
+ if(k==='note'){if(!noteAdd(fd.get('title'),fd.get('body'),!!fd.get('pin'))){render();return}}
+ if(k==='solve')caseAction('solve',fd.get('sol'));
+ if(k==='photo'){caseAction('photo',{serial:fd.get('serial'),order:fd.get('order')});S._photoAttached=false;S._plateAttached=false}
+ if(k==='websvc'){webServiceCase(Object.fromEntries(fd))}
+ if(k==='pcase'){const d=Object.fromEntries(fd);portalNewCase(d)}
+ autoChapter();render()});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['website','crm','marketing','portal','erp'].includes(h)&&h!==S.view){S.view=h;seen();render()}});
+
+/* Dedicated interactive presentation: shares original demo state S. */
+let PITCH=null;
+const pcTitles=['Entdecken','Partnerangebot','Anfrage','Eingangsbestätigung','Lead-Eingang','Qualifizierung','Zuständigkeit','Persönliche Antwort','ERP-Freigabe','Willkommen','Partnerübersicht'];
+const pcPhases=['Marco · Zielbild R6 / Stufe 2','Marco · Zielbild R6 / Stufe 2','Marco · Zielbild R6 / Stufe 2','Marco · Kommunikation','Caleira · MVP R2','Caleira · MVP R2','Caleira · MVP R2','Marco · persönliche Betreuung','Caleira · MVP R1 / R7','Marco · MVP','Caleira · MVP R1'];
+function pcButton(label,action='next'){return `<button class="pcbtn" data-pc="${action}">${label}</button>`}
+function pcMail(m){return `<div class="pcmail"><div class="pcmailhead">✉ &nbsp; Posta in arrivo &nbsp; / &nbsp; Marco Bianchi &nbsp; · &nbsp; ${esc(m.at||'Marzo')}<button class="pctrans" data-pc="translate">${PITCH.showDe?'Original (IT)':'Übersetzung DE'}</button></div><div class="pcmailbody"><div class="pcmuted">Da: ${esc(m.from)} &nbsp; · &nbsp; A: marco@bianchi-ofenbau.ch</div><b>${esc(m.subj[PITCH.showDe?'de':'it'])}</b><div style="margin-top:20px">${esc(m.body[PITCH.showDe?'de':'it'])}</div></div></div>`}
+function pcCRM(content){return `<div class="pccrm"><div class="pccrmnav"><span class="pccloud">☁ PartnerConnect</span><span class="pcmuted">Vertriebsansicht · ${pcTitles[PITCH.i]}</span><span style="margin-left:auto" class="pcflag">Salesforce-inspiriertes Zielbild</span></div><div class="pccrmbody">${pcPath()}${content}</div></div>`}
+function pcField(label,name,value,type='text'){return `<label>${label}<input name="${name}" type="${type}" value="${esc(value)}" required></label>`}
+function startPitch(){S=fresh();S.guide=false;S.web.lang='it';S.web.aud='partner';PITCH={i:0,states:[JSON.stringify(S)],error:'',draft:{...MARCO,marketing:'on'},showGuide:true,showDe:false};let p=document.getElementById('pitch');if(!p){p=document.createElement('div');p.id='pitch';document.body.appendChild(p)}document.getElementById('app').style.display='none';renderPitch()}
+function pcExit(handoff=false){if(!PITCH)return;document.getElementById('pitch')?.remove();document.getElementById('app').style.display='';PITCH=null;S.guide=true;if(handoff){S.chapter=1;setPhase('August 2026');S.view='marketing';S.mkt.viewed=true}else{if(S.account){S.view='crm';S.crm.tab='account'}else if(S.lead){S.view='crm';S.crm.tab='lead'}else{S.view='website';S.web.aud='partner';S.web.lang='it'}seen()}render()}
+function pcMove(i){PITCH.i=i;if(i===10){S.view='crm';S.crm.tab='account';seen()}PITCH.states[i]=JSON.stringify(S);PITCH.error='';PITCH.showDe=false;renderPitch()}
+function pcJump(i){if(i<0||i>=PITCH.i)return;PITCH.i=i;S=JSON.parse(PITCH.states[i]);PITCH.states.length=i+1;PITCH.error='';PITCH.showDe=false;renderPitch()}
+function pcBack(){pcJump(PITCH.i-1)}
+function pcAccept(d){d.interest=d.interest||[];PITCH.draft=d;if(d.country!=='CH'||!/^6600\b/.test(d.city)||!/^bianchi ofenbau sa$/i.test(d.company.trim())||!/^marco bianchi$/i.test(d.person.trim())){PITCH.error='Der geführte Pitch verwendet den Fall Marco Bianchi, Bianchi Ofenbau SA, 6600 Locarno. Für andere Fälle bitte die Systemansicht nutzen.';renderPitch();return}submitLead(d,'it');if(!S.lead){PITCH.error='Die Anfrage benötigt eine manuelle Dublettenprüfung. Bitte die Beispieldaten verwenden oder korrigieren.';renderPitch();return}S.lead.marketing=!!d.marketing;S.mkt.optout=!d.marketing;pushMail({from:'Caleira · Team partner',kind:'receipt',subj:{it:'Abbiamo ricevuto la vostra richiesta',de:'Wir haben Ihre Anfrage erhalten'},body:{it:`Buongiorno ${d.person},\n\ngrazie per il vostro interesse per Caleira. Abbiamo ricevuto la richiesta ${S.lead.id}. Il nostro team regionale verifica i dati e mira a contattarvi personalmente entro un giorno lavorativo. Non dovete inviare nuovamente la richiesta.\n\nCordiali saluti\nIl team Caleira`,de:'Vielen Dank für Ihre Anfrage. Unser regionales Team prüft die Angaben und meldet sich möglichst innert eines Arbeitstags persönlich.'}});pcMove(3)}
+function pcAdvance(){const i=PITCH.i,l=S.lead;if(i===2){sendPitchForm();return}if(i===3){S.inbox.find(m=>m.kind==='receipt').read=true;S.view='crm';S.crm.tab='leads';seen()}if(i===4){S.crm.tab='lead';seen()}if(i===5){leadQualify();if(l.rejected){PITCH.error='Nicht qualifiziert: Begründung erfassen und Anfrage freundlich ablehnen oder zur Wiedervorlage stellen. Bitte zurück und Daten korrigieren.';renderPitch();return}}if(i===6){if(l.status===1){leadAssign();renderPitch();return}if(!l.absent){leadAbsent();renderPitch();return}leadTask();pushMail({from:l.owner+' · Caleira',kind:'appointment',subj:{it:'Il nostro primo incontro a Locarno',de:'Unser erstes Gespräch in Locarno'},body:{it:`Buongiorno ${l.person},\n\ngrazie per il piacevole colloquio telefonico. Confermo il nostro incontro di mercoledì alle ore 10:00 presso la vostra sede a Locarno. Parleremo del vostro assortimento, del listino e della collaborazione.\n\nA presto,\n${l.owner}`,de:'Danke für das persönliche Telefonat. Unser Erstgespräch findet am Mittwoch um 10 Uhr in Locarno statt.'}})}if(i===7){S.inbox.find(m=>m.kind==='appointment').read=true;leadConvert()}if(i===8){if(S.accStatus==='In Freigabe'){leadApprove();renderPitch();return}if(S.accStatus==='ERP-Anlage offen'){leadCreateERP()}if(!S.account)return}if(i===9){S.inbox.find(m=>m.kind==='invite').read=true}if(i===10){if(S.mkt.optout){PITCH.error='Marco hat keine Marketing-Einwilligung erteilt. Kapitel 2 startet mit einem separaten Beispielzustand mit Einwilligung; die Abmeldung bleibt in diesem Durchlauf korrekt respektiert.';renderPitch();return}pcExit(true);return}pcMove(i+1)}
+function renderPitch(){const i=PITCH.i,l=S.lead,d=PITCH.draft;let h='';const err=PITCH.error?`<p class="pcerror">${esc(PITCH.error)}</p>`:'';
+if(i===0)h=`<div class="pcsearch"><div class="pcstep">Ricerca web · simulazione</div><h2 style="font-family:system-ui;color:#253142">Ricerca</h2><div class="pcsearchinput">⌕ &nbsp; Fornitori di stufe per rivenditori Svizzera</div><div class="pcmuted">Risultati illustrativi · non sono posizioni reali di Google</div><div class="pcresult"><div class="pcsource">caleira.ch › it › partner</div><button data-pc="next">CALEIRA | Diventate partner specializzati</button><p>Stufe e inserti per professionisti. Scoprite l’assortimento e come avviare una collaborazione con il nostro team regionale.</p></div><div class="pcresult"><div class="pcsource">Altri fornitori · esempio</div><h3>Fornitori di stufe e camini</h3><p>Marco valuta diverse opzioni per ampliare il proprio assortimento.</p></div></div>`;
+if(i===1)h=`<div class="pcsite pcwide"><div class="pcnav"><div class="pclogo">CALEIRA</div><b>Per i partner</b><span class="pcmuted">Italiano · Zielbild</span></div><div class="pcsitehero"><div><div class="pcstep">Per professionisti · Svizzera</div><h1>Il calore che<br>crea valore.</h1><p>Ampliate il vostro assortimento con stufe e inserti Caleira. Un referente regionale vi accompagna dalla prima richiesta alla collaborazione.</p>${pcButton('Diventa partner →')}</div><div class="pcart">${stove(0,240)}</div></div><div class="pcgrid3" style="padding:0 30px 28px"><div class="pcpanel"><h3>Assortimento</h3><p class="pcmuted">Stufe, inserti e ricambi.</p></div><div class="pcpanel"><h3>Contatto personale</h3><p class="pcmuted">Il team di Locarno vi accompagna in italiano.</p></div><div class="pcpanel"><h3>Collaborazione chiara</h3><p class="pcmuted">Listino e prossimi passi nel primo colloquio.</p></div></div></div>`;
+if(i===2)h=`<div class="pcwide pcgrid" style="grid-template-columns:.65fr 1.35fr"><div><div class="pcstep">Per i partner</div><h1>Iniziamo a<br>conoscerci.</h1><p>Compilate il modulo. Il team regionale esamina la vostra richiesta e vi contatta personalmente.</p><div class="pcnotice">1. Richiesta &nbsp; 2. Primo colloquio &nbsp; 3. Collaborazione</div><p class="pcmuted">Dati di Marco precompilati per la dimostrazione, modificabili.</p></div><form id="pcform" class="pcpanel pcform"><div class="pcgrid" style="gap:0 16px">${pcField('Azienda','company',d.company)}${pcField('Nome e cognome','person',d.person)}${pcField('E-mail','email',d.email,'email')}${pcField('NPA e località','city',d.city)}<label>Paese<select name="country">${['CH','DE','FR'].map(k=>`<option value="${k}" ${d.country===k?'selected':''}>${COUNTRY[k].it}</option>`).join('')}</select></label><label>Tipo di attività<select name="type">${TW.it.types.map((x,j)=>`<option value="${j}" ${String(d.type)===String(j)?'selected':''}>${x}</option>`).join('')}</select></label></div><div class="pcgrid" style="gap:0 15px"><label class="check"><input name="showroom" type="checkbox" ${d.showroom?'checked':''}> Showroom disponibile</label><label class="check"><input name="cert" type="checkbox" ${d.cert?'checked':''}> Attestato professionale</label></div><div class="pcmuted">Interesse</div><div style="display:flex;gap:16px;flex-wrap:wrap">${TW.it.ints.map((x,j)=>`<label class="check"><input name="interest" type="checkbox" value="${j}" ${d.interest.includes(String(j))?'checked':''}>${x}</label>`).join('')}</div><p class="pcmuted" style="margin-top:9px">I dati sono utilizzati per valutare la richiesta e contattarvi. Informativa sulla protezione dei dati da definire con Caleira.</p><label class="check"><input type="checkbox" name="marketing" ${d.marketing?'checked':''}> Desidero ricevere informazioni commerciali (facoltativo · scelta di Marco nel caso demo).</label>${err}<button class="pcbtn" type="button" data-pc="send">Invia richiesta →</button></form></div>`;
+if(i===3)h=`<div class="pcwide"><div class="pcstep">Richiesta ricevuta · ${esc(l.id)}</div><h1>Grazie per il vostro interesse.</h1><p>La conferma è arrivata nella vostra casella di posta. Il team regionale vi contatterà personalmente.</p>${pcMail(S.inbox.find(m=>m.kind==='receipt'))}<div class="pcnotice">Automatische Eingangsbestätigung ≠ persönliche Antwort. Der KPI läuft weiter.</div></div>`;
+if(i===4)h=pcCRM(`<div class="pcstep">Neu eingegangen · Lead ${esc(l.id)}</div><h2>Ihre neuen Partneranfragen</h2><div class="pcpanel"><table><thead><tr><th>Firma</th><th>Quelle</th><th>Sprache</th><th>Status</th><th>Nächster Schritt</th></tr></thead><tbody><tr style="background:#eaf3ff"><td><button class="pclink" data-pc="next">${esc(l.company)} →</button><br>${esc(l.person)}</td><td>Website</td><td>Italienisch</td><td><span class="pcflag">Neu</span></td><td>Qualifizierung prüfen</td></tr>${SEED_LEADS.slice(0,2).map(r=>`<tr><td>${r[0]}</td><td>${r[3]}</td><td>–</td><td>${r[4]}</td><td>Bearbeiten</td></tr>`).join('')}</tbody></table></div><div class="pcgrid" style="margin-top:16px"><div class="pcpanel"><h3>Dublettenprüfung</h3><p>${l.dups?`${l.dups} erneute Anfrage(n) zugeordnet.`:'Kein eindeutiger Treffer im simulierten Beispielbestand.'}</p><p class="pcmuted">Normalisierte E-Mail sowie Firmenname und Ort/PLZ prüfen; unklare Treffer werden manuell geklärt. ERP-Nummer ist der Stammdatenschlüssel.</p></div><div class="pcpanel"><h3>Ihr Vorteil</h3><p>Die Anfrage landet nicht in einem persönlichen Postfach. Ihr Vertrieb sieht Quelle, Sprache und den nächsten Schritt zentral.</p></div></div><div class="pcnext">${pcButton('Lead öffnen →')}</div>`);
+if(i===5){const cr=criteria(l),sc=cr.filter(c=>c.ok).length;h=pcCRM(`<div class="pcstep">Lead ${esc(l.id)} · ${esc(l.company)}</div><h2>Passt dieser Fachpartner zu Ihrem Vertriebsnetz?</h2><div class="pcgrid"><div class="pcpanel">${cr.map(c=>`<div class="pcitem"><span class="pctick" style="${c.ok?'':'background:#fae4e1;color:#a32a1f'}">${c.ok?'✓':'!'}</span><div><b>${c.t}</b><div class="pcmuted">${esc(c.d)}</div></div></div>`).join('')}</div><div class="pcpanel"><span class="pcflag">Vorschlag · ${sc}/5</span><h2 style="margin-top:14px">${sc>=4?'A-Lead':sc===3?'B-Lead':'Nicht qualifiziert'}</h2><p>Ihre Mitarbeitenden bestätigen die Bewertung. Nachweise und Gebietsschutz werden im Gespräch verifiziert.</p><p class="pcmuted">Beispielhafte Regeln; Caleira legt Kriterien und Schwellen fest.</p>${err}${pcButton('Bewertung bestätigen')}</div></div>`)}
+if(i===6)h=pcCRM(`<div class="pcstep">Lead ${esc(l.id)} · Zuständigkeit und Frist</div><h2>Auch wenn Giulia in den Ferien ist.</h2><div class="pcgrid"><div class="pcpanel"><h3>Automatische Routing-Regel</h3><div class="pcitem"><b>6600 Locarno</b> → Standort Locarno</div><div class="pcitem">Giulia Rossi <span class="pcflag" style="background:${l.absent?'#fbecdf':'#e9f2eb'}">${l.absent?'Abwesend':l.owner?'Zuständig':'Vorgeschlagen'}</span></div><div class="pcitem"><span class="pctick">${l.absent?'✓':'·'}</span><div><b>Luca Ferrari</b><div class="pcmuted">${l.absent?'Stellvertretung · Anfrage und Aufgabe übernommen':'Stellvertretung · noch nicht aktiv'}</div></div></div></div><div class="pcpanel"><h3>Aufgabe · persönliche Rückmeldung</h3><div class="pcbig">1 AT</div><p>Angestrebte Antwortfrist; sie beginnt mit dem Anfrageeingang und wird durch die Vertretung nicht zurückgesetzt.</p><p class="pcmuted">Nächster Schritt: Marco anrufen und Erstgespräch vereinbaren.</p>${pcButton(l.status===1?'Nach Region zuweisen →':!l.absent?'Abwesenheit simulieren →':'Marco anrufen und Termin vereinbaren →')}</div></div>`);
+if(i===7)h=`<div class="pcwide"><div class="pcstep">Persönlicher Kontakt · Terminbestätigung</div><h1>Marco weiss, wie es weitergeht.</h1><div class="pcgrid" style="grid-template-columns:1.5fr .5fr"><div>${pcMail(S.inbox.find(m=>m.kind==='appointment'))}</div><div class="pcpanel"><div class="pcmuted">Simulierte Zeit bis zur persönlichen Antwort</div><div class="pcbig" style="font-size:35px">${dur(l.firstResp)}</div><p>Heute: 4 Arbeitstage im Median.</p><p>Ziel im Pilot: 1 Arbeitstag im Median.</p><div class="pcnotice">Nur der dokumentierte persönliche Kontakt zählt, nicht die automatische Bestätigung.</div></div></div></div>`;
+if(i===8)h=pcCRM(`<div class="pcstep">Nach dem Erstgespräch · simuliert</div><h2>Aus Interesse wird eine Geschäftsbeziehung.</h2><div class="pcgrid"><div class="pcpanel"><h3>Vertriebsleitung · Partnerschaft freigeben</h3><div class="pcitem"><span class="pctick">✓</span> Fachpartnerprofil und Gespräch geprüft</div><div class="pcitem"><span class="pctick">✓</span> Sortiment und Konditionen besprochen</div><div class="pcitem"><span class="pctick">✓</span> Verkaufschance: Erstausstattung, noch offen</div></div><div class="pcpanel"><h3>ERP bleibt führend</h3><div class="pcitem">1. CRM erstellt Antrag zur Partneranlage</div><div class="pcitem">2. ERP-Verantwortliche legen den Stamm manuell an</div><div class="pcitem">3. Lesende Schnittstelle übernimmt Partnernummer</div><p class="pcmuted">Keine schreibende ERP-Schnittstelle im MVP.</p>${S.accStatus==='ERP-Anlage offen'?'<p class="pcflag">Freigabe erteilt · Antrag übermittelt</p>'+pcButton('ERP-Stamm manuell anlegen →') : pcButton('Partnerschaft freigeben →')}</div></div>`);
+if(i===9)h=`<div class="pcwide"><div class="pcstep">Benvenuto · CH-0042</div><h1>Ein persönlicher Start.</h1>${pcMail(S.inbox.find(m=>m.kind==='invite'))}<p class="pcnotice">Im MVP erhält Marco seine Ansprechperson, Partnernummer und nächste Schritte. Der Portalzugang folgt erst in Stufe 3.</p></div>`;
+if(i===10)h=pcCRM(`<div class="pcstep">Partner-Account · CH-0042</div><h2>Bianchi Ofenbau SA <span class="pcflag">Aktiv</span></h2><div class="pcgrid"><div class="pcpanel"><h3>Partnerübersicht</h3><div class="pcitem"><b>Kontakt</b> ${esc(l.person)} · ${esc(l.email)}</div><div class="pcitem"><b>Region / Sprache</b> Locarno · Italienisch</div><div class="pcitem"><b>Betreuung</b> Giulia Rossi · Vertretung Luca Ferrari</div><div class="pcitem"><b>ERP-Stamm</b> CH-0042 · CH-B / CHF · nur lesend</div><div class="pcitem"><b>Verkaufschance</b> Erstausstattung · Angebot vorbereiten</div><div class="pcitem"><b>Bestellungen / Service</b> Noch keine · bei neuen Vorgängen verknüpft</div></div><div class="pcpanel"><h3>Gemeinsame Kundenhistorie</h3>${['Anfrage empfangen · Website, IT','Qualifizierung bestätigt · '+l.score+'/5','Vertretung übernommen · Luca Ferrari','Telefonat und Termin · '+dur(l.firstResp),'ERP-Partnernummer übernommen · CH-0042','Willkommensnachricht versendet'].map(t=>`<div class="pcitem"><span class="pctick">✓</span>${esc(t)}</div>`).join('')}</div></div>${S.notes.length?`<div class="pcpanel" style="margin-top:15px"><h3>Notizen zum Partner</h3>${notesTiles(notesSorted(),true)}<p class="pcmuted" style="margin:10px 0 0">Besonderheiten aus Telefonat und Erstgespräch. Angeheftetes sehen auch Stellvertretung und Service.</p></div>`:''}<div class="pcgrid" style="margin-top:15px"><div class="pcmetric"><b>4 → 1 Arbeitstag</b><div>Persönliche Antwort · Zielmedian</div></div><div class="pcmetric"><b>20 % → 30 %</b><div>4 → 6 aktive Fachpartner je 20 qualifizierte Anfragen innert 90 Tagen · Ziel</div></div></div><p class="pcmuted" style="margin-top:10px">Zielannahmen, keine gemessenen Verbesserungen. Die Antwortzeit wird im Pilot, die Partnergewinnung nach voller 90-Tage-Beobachtung gemessen.</p>`);
+const actions=['Caleira öffnen →','Partneranfrage öffnen →','Anfrage absenden →','Ins CRM wechseln →','Lead öffnen →','Qualifizierung bestätigen →',l?.status===1?'Nach Region zuweisen →':!l?.absent?'Abwesenheit simulieren →':'Persönlich anrufen →','Erstgespräch abschliessen →',S.accStatus==='ERP-Anlage offen'?'ERP-Stamm anlegen →':'Partnerschaft freigeben →','Partnerübersicht öffnen →','Kapitel 2 öffnen →'];
+const hints=['Klicken Sie auf das Suchergebnis.','Öffnen Sie die Partneranfrage.','Daten prüfen und absenden.','Eingangsbestätigung ansehen, dann ins CRM wechseln.','Öffnen Sie den neuen Lead.','Prüfen und bestätigen Sie die Kriterien.','Zuweisen, Abwesenheit simulieren, dann persönlich anrufen.','Terminbestätigung ansehen; das Gespräch wird im nächsten Schritt simuliert.','Zuerst freigeben, dann ERP-Stamm manuell anlegen.','Willkommensnachricht ansehen.','Partnerübersicht prüfen und an Kapitel 2 übergeben.'];
+const guideHTML=PITCH.showGuide?`<aside class="pcguide"><h3>Demo-Leitfaden</h3><p class="pcmuted">Kapitel 1 · Partnergewinnung</p><div class="pcgprogress">${i===10?11:i} von ${pcTitles.length} Schritten abgeschlossen</div>${pcTitles.map((t,j)=>`<button class="pcgstep ${j<i||i===10&&j===10?'done':j===i?'current':'future'}" ${j>=i?'disabled':`data-pc="jump" data-i="${j}"`} title="${j<i?'Zurück zu diesem Schritt':j===i?'Aktueller Schritt':'Noch nicht erreicht'}"><span class="pcgcheck">${j<i||i===10&&j===10?'✓':j+1}</span><span>${t}${j===i?'<small>Aktuell</small>':''}</span></button>`).join('')}<div class="pcghint">${hints[i]}</div><p class="pcmuted" style="font-size:11px">Erledigte Schritte können erneut geöffnet werden. Dabei wird der damalige Zustand wiederhergestellt.</p></aside>`:'';
+const el=document.getElementById('pitch');el.innerHTML=`<div class="pcbar"><strong>CALEIRA / PARTNERCONNECT</strong><span class="context">${pcPhases[i]}</span><div class="right"><button data-pc="guide">${PITCH.showGuide?'Leitfaden ausblenden':'Leitfaden einblenden'}</button><button data-pc="reset">Neu starten</button><button data-pc="exit">Systemansicht</button></div></div><div class="pcprog"><i style="width:${(i===10?11:i)/pcTitles.length*100}%"></i></div><div class="pcbody">${guideHTML}<div class="pcstage">${h}${i===10&&PITCH.error?`<p class="pcerror">${esc(PITCH.error)}</p>${pcButton('Kapitel 2 mit separatem Beispielzustand laden','sample2')}`:''}</div></div><div class="pcfoot"><button data-pc="back" ${i===0?'disabled':''}>← Zurück</button><span class="hint pcmuted">${i+1} / ${pcTitles.length} · ${pcTitles[i]} · Simulation</span><button class="primary" data-pc="next">${actions[i]}</button></div>`;el.querySelector('.pcstage').scrollTop=0;
+
+}
+document.addEventListener('click',e=>{const x=e.target.closest('[data-pc]');if(!x||!PITCH)return;e.preventDefault();const a=x.dataset.pc;if(a==='next')pcAdvance();else if(a==='send')sendPitchForm();else if(a==='back')pcBack();else if(a==='exit')pcExit();else if(a==='reset')startPitch();else if(a==='guide'){if(PITCH.i===2){const fd=new FormData(document.getElementById('pcform'));PITCH.draft={...Object.fromEntries(fd),interest:fd.getAll('interest')}}PITCH.showGuide=!PITCH.showGuide;renderPitch()}else if(a==='jump')pcJump(Number(x.dataset.i));else if(a==='translate'){PITCH.showDe=!PITCH.showDe;renderPitch()}else if(a==='sample2'){pcExit();ffTo(1);S.view='marketing';seen();render()}});
+function sendPitchForm(){const f=document.getElementById('pcform');if(!PITCH||PITCH.i!==2||!f)return;if(!f.checkValidity()){f.reportValidity();return}try{pcAccept(formData(f))}catch(err){console.error(err);showFormError(f,'Anfrage konnte nicht gespeichert werden. Bitte erneut versuchen.')}}
+document.addEventListener('submit',e=>{if(e.target.id!=='pcform'||!PITCH)return;e.preventDefault();e.stopImmediatePropagation();sendPitchForm()},true);
+// Explicit keyboard submission without relying on native form submission permissions.
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.tagName!=='INPUT'||!['text','email'].includes(e.target.type))return;const f=e.target.closest('form');if(!f)return;if(f.id==='pcform'){e.preventDefault();sendPitchForm()}else if(f.dataset.form==='partner'){e.preventDefault();sendPartnerForm(f)}},true);
+document.addEventListener('keydown',e=>{if(!PITCH||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(['ArrowRight','PageDown'].includes(e.key)){e.preventDefault();pcAdvance()}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();pcBack()}if(e.key==='Escape')pcExit()});
+
+(function(){const h=location.hash.slice(1);if(['website','crm','marketing','portal','erp'].includes(h))S.view=h;render();if(h==='pitch')startPitch()})();
+</script>
+</body>
+</html>

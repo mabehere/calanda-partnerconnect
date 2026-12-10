@@ -1,8 +1,126 @@
-import {test,expect} from '@playwright/test';
-test('Lokales Video, PDF-Downloads, Tastatur und Presenter',async({page})=>{await page.route('**/*',route=>{const u=new URL(route.request().url());return ['127.0.0.1','localhost'].includes(u.hostname)||u.protocol==='data:'?route.continue():route.abort()});await page.goto('/#scene-4');await page.getByRole('button',{name:'Film',exact:true}).click();const video=page.locator('video');await expect(video).toBeVisible();await expect.poll(()=>video.evaluate((v:HTMLVideoElement)=>v.readyState)).toBeGreaterThanOrEqual(2);expect(await video.evaluate((v:HTMLVideoElement)=>({width:v.videoWidth,height:v.videoHeight,duration:v.duration}))).toEqual({width:1920,height:1080,duration:72});await video.evaluate(async(v:HTMLVideoElement)=>{v.currentTime=35;await v.play()});await expect.poll(()=>video.evaluate((v:HTMLVideoElement)=>v.currentTime)).toBeGreaterThan(35.1);for(const f of ['caleira-pitch.pdf','caleira-demo-backup.pdf']){const r=await page.request.get('/downloads/'+f);expect(r.status()).toBe(200);expect((await r.body()).length).toBeGreaterThan(10000)}await page.getByRole('button',{name:'Nächste Szene',exact:true}).click();await page.keyboard.press('ArrowRight');await expect(page).toHaveURL(/scene-6/);await page.getByRole('button',{name:'Quellen & Backup'}).click();await page.keyboard.press('Escape');await expect(page.getByRole('dialog')).toHaveCount(0);await page.getByRole('button',{name:'Sprechernotizen',exact:true}).click();const popupEvent=page.waitForEvent('popup');await page.getByRole('button',{name:'Separates Presenter-Fenster'}).click();const popup=await popupEvent;await expect(popup.locator('h1')).toContainText('PartnerConnect');await popup.getByRole('button',{name:'Weiter',exact:true}).click();await expect(page).toHaveURL(/scene-7/);await popup.close()});
-test('19 Szenen, Navigation, keine Browserfehler und keine Überbreite',async({page})=>{const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/');await expect(page.locator('h1')).toContainText('From fire');for(let i=1;i<=19;i++){await page.goto(`/#scene-${i}`);await expect(page.locator('main h1')).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)}expect(errors).toEqual([]);await page.goto('/#scene-2');await page.locator('h1').click();await page.keyboard.press('ArrowRight');await expect(page).toHaveURL(/scene-3/);await page.getByLabel('Sprechernotizen',{exact:true}).click();await expect(page.getByText('Zeitbudget dieser Szene:')).toBeVisible()});
-test('Lead vollständig mit Dublette und Vertretung',async({page})=>{await page.goto('/#scene-7');await page.getByRole('button',{name:'Partneranfrage absenden'}).click();await page.getByRole('button',{name:/Anfrage erneut senden/}).click();await expect(page.getByRole('status')).toContainText('Dublette');for(const label of ['Professioneller Fachbetrieb','Region abgedeckt','Konkretes Sortimentsinteresse'])await page.getByLabel(label).check();for(const name of ['Qualifikation bestätigen','Locarno & Verantwortliche zuordnen','Nächste Aufgabe anlegen','Abwesenheit & Stellvertretung','In Verkaufschance überführen','Freigeben & ERP-Partner anlegen'])await page.getByRole('button',{name,exact:true}).click();await expect(page.getByText('Partner freigegeben · CH-0042 (simuliert)')).toBeVisible();await page.getByRole('button',{name:'Zurücksetzen',exact:true}).click();await expect(page.getByRole('button',{name:'Partneranfrage absenden'})).toBeVisible()});
-test('Vier Öfen mit Fehler, Retry und Lieferstatus',async({page})=>{await page.goto('/#scene-9');await page.getByRole('button',{name:'Als Marco anmelden'}).click();await page.getByRole('button',{name:'Alpin 80 Produktdetail'}).click();await expect(page.getByText(/Klare Linien. Schweizer Wärme/)).toBeVisible();await page.getByRole('button',{name:'In den Warenkorb +',exact:true}).first().click();await page.getByLabel('Menge Alpin 80').fill('4');await page.getByLabel('Schnittstellenfehler simulieren').check();await page.getByRole('button',{name:'Bestellung absenden',exact:true}).click();await expect(page.getByRole('button',{name:'Sicher erneut übertragen'})).toBeVisible();await page.getByLabel('Schnittstellenfehler simulieren').uncheck();await page.getByRole('button',{name:'Sicher erneut übertragen'}).click();await expect(page.getByRole('button',{name:'Übertragung erneut prüfen'})).toBeVisible();await page.getByRole('button',{name:'Übertragung erneut prüfen'}).click();await expect(page.getByRole('status')).toContainText('Kein Doppelauftrag');await expect(page.locator('.order-record')).toHaveCount(1);await page.getByRole('button',{name:'Versand simulieren'}).click();await page.getByRole('button',{name:'Lieferung simulieren'}).click();await expect(page.locator('.order-record')).toContainText('Geliefert')});
-test('Servicefall bis zum Abschluss',async({page})=>{await page.goto('/#scene-10');for(const name of ['Service-Ticket erfassen','Rückfrage an Partner erstellen','Test-Schadensfoto ergänzen','Sofia Keller zuweisen','Bearbeitung starten','An Serviceleitung eskalieren','Lösung speichern','Partner benachrichtigen · Simulation','Ticket abschliessen'])await page.getByRole('button',{name,exact:true}).click();await expect(page.getByText('Fall abgeschlossen. Die Historie bleibt erhalten.')).toBeVisible();await expect(page.locator('.history')).toContainText('Eskalation an Serviceleitung')});
-test('Business Case und CMS reagieren auf Eingaben',async({page})=>{await page.goto('/#scene-16');await expect(page.getByText('Messbare Wirkung.')).toBeVisible();await page.getByRole('button',{name:'Späteres Bestellportal · R4'}).click();await page.getByLabel('Automatisierungsgrad Zahl',{exact:true}).fill('100');await expect(page.locator('.result-hero')).toContainText('96');await expect(page.locator('.result-hero')).toContainText(/5['’]760/);await page.getByLabel('Kostenwirksam realisierbar Zahl',{exact:true}).fill('50');await expect(page.locator('.result-pair')).toContainText(/2['’]880/);await page.getByRole('button',{name:'Reset',exact:true}).click();await expect(page.getByLabel('Kostenwirksam realisierbar Zahl',{exact:true})).toHaveValue('0');await page.goto('/#scene-12');await page.getByRole('button',{name:'Inhalte pflegen'}).click();await page.getByLabel('Headline der Inspirationsseite').fill('Ein neues Feuer.');await page.getByRole('button',{name:'Änderung in Vorschau übernehmen'}).click();await expect(page.locator('.website-content h3')).toHaveText('Ein neues Feuer.')});
-test('Marketing-Stoppregel, 3D, KI und Risiken',async({page})=>{await page.goto('/#scene-11');await page.getByLabel('Neue Bestellung eingegangen').check();await expect(page.getByText('Journey gestoppt · keine Nachricht vorgesehen')).toBeVisible();await page.goto('/#scene-4');await expect(page.locator('canvas')).toBeVisible();await page.getByRole('button',{name:/5\s*Service/}).click();await expect(page.locator('.world-caption h3')).toHaveText('Service');await page.goto('/#scene-14');await page.getByRole('button',{name:'B · KI-Vorschlag'}).click();await page.getByRole('button',{name:'Vorschlag manuell prüfen & bestätigen'}).click();await expect(page.getByRole('button',{name:'Manuell geprüft und freigegeben'})).toBeVisible();await page.goto('/#scene-18');await page.getByRole('button',{name:'Risiken',exact:true}).click();await page.getByRole('button',{name:'Schlechte Datenqualität',exact:true}).click();await expect(page.locator('.risk-layout aside h3')).toHaveText('Schlechte Datenqualität')});
+import {expect, test, type Page} from '@playwright/test';
+
+const hash = (p: Page) => p.evaluate(() => location.hash);
+
+async function walk(p: Page, key: string) {
+  const seen: string[] = [];
+  for (let i = 0; i < 200; i++) {
+    const before = await hash(p);
+    seen.push(before);
+    await p.keyboard.press(key);
+    await p.waitForTimeout(20);
+    if ((await hash(p)) === before) break;
+  }
+  return seen;
+}
+
+test('Tastatur: alle 22 Szenen, danach der Anhang, vorwärts und rückwärts', async ({page}) => {
+  const errors: string[] = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto('/#scene-1');
+  const forward = await walk(page, 'ArrowRight');
+  expect(await hash(page)).toBe('#backup-9');
+  for (let n = 1; n <= 22; n++) expect(forward.some(h => h === `#scene-${n}` || h.startsWith(`#scene-${n}/`))).toBe(true);
+  // Nach der letzten Hauptszene geht «Weiter» direkt in den Anhang.
+  expect(forward[forward.indexOf('#scene-22/3') + 1]).toBe('#backup-1');
+  const back = await walk(page, 'ArrowLeft');
+  expect(await hash(page)).toBe('#scene-1');
+  expect(back.length).toBe(forward.length);
+  expect([...back].reverse()).toEqual(forward);
+  expect(errors).toEqual([]);
+});
+
+test('Tasten Home, End, PageDown, Space; Reload behält den Schritt', async ({page}) => {
+  await page.goto('/#scene-6/3');
+  await page.reload();
+  expect(await hash(page)).toBe('#scene-6/3');
+  await page.keyboard.press('End');
+  expect(await hash(page)).toBe('#scene-22/3');
+  await page.keyboard.press('Home');
+  expect(await hash(page)).toBe('#scene-1');
+  await page.keyboard.press('PageDown');
+  await page.keyboard.press(' ');
+  expect(await hash(page)).toBe('#scene-2/2');
+});
+
+test('Klicks in der Szene navigieren nie; Esc verlässt Eingaben und schliesst Schubladen', async ({page}) => {
+  await page.goto('/#scene-16');
+  await page.getByRole('radio', {name: 'Mit KI (Pilot)'}).click();
+  expect(await hash(page)).toBe('#scene-16');
+  await page.goto('/#scene-18/2');
+  const range = page.locator('.calc input[type=range]');
+  await range.focus();
+  await page.keyboard.press('ArrowRight');
+  expect(await hash(page)).toBe('#scene-18/2');
+  await page.keyboard.press('Escape');
+  expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('BODY');
+  await page.goto('/#scene-6/8');
+  const trigger = page.getByRole('button', {name: 'Daten und Systeme'});
+  await trigger.click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('ArrowRight');
+  expect(await hash(page)).toBe('#scene-6/8');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+});
+
+test('Nutzenrechner: Werte aus dem Deck, Eingaben, Reset', async ({page}) => {
+  await page.goto('/#scene-18/2');
+  const out = page.locator('.calc-out');
+  await expect(out).toContainText('17 % · 34 Fälle');
+  await expect(out).toContainText('CHF 1’230 / Monat');
+  await expect(out).toContainText('CHF 1’450 / Jahr');
+  await page.locator('.calc .seg-btn', {hasText: '10 Min.'}).click();
+  await expect(out).toContainText('CHF 1’060 / Monat');
+  await page.locator('.calc .seg-btn', {hasText: '0 Min.'}).first().click();
+  await expect(out).toContainText('CHF 1’400 / Monat');
+  await page.getByRole('button', {name: 'Weniger'}).click();
+  await expect(out).toContainText('CHF 2’900 / Jahr');
+  await page.getByRole('button', {name: 'Reset'}).click();
+  await expect(out).toContainText('CHF 1’230 / Monat');
+  await expect(page.locator('.calc')).toContainText('Kapazitätswert, keine Kostensenkung.');
+});
+
+test('Presenter-Fenster bleibt synchron (Szene, Schritt, Zeit 30:00)', async ({context, page}) => {
+  await page.goto('/#scene-1');
+  const presenter = await context.newPage();
+  await presenter.goto('/?presenter=1');
+  await expect(presenter.locator('.presenter')).toContainText('Verbleibend 30:00');
+  await expect(presenter.locator('.note-body')).toContainText('Szene 01 ');
+  await page.keyboard.press('ArrowRight');
+  await expect(presenter.locator('.note-body')).toContainText('Szene 02 ');
+  await page.keyboard.press('ArrowRight');
+  await expect(presenter.locator('.note-body')).toContainText('Schritt 2 / 5');
+  await presenter.keyboard.press('ArrowRight');
+  await expect.poll(() => hash(page)).toBe('#scene-2/3');
+  await presenter.getByRole('button', {name: 'Weiter'}).click();
+  await expect.poll(() => hash(page)).toBe('#scene-2/4');
+  await page.keyboard.press('ArrowLeft');
+  await expect(presenter.locator('.note-body')).toContainText('Schritt 3 / 5');
+});
+
+test('Backup über «Quellen & Backup» und zurück; Overlays ändern die Szene nicht', async ({page}) => {
+  await page.goto('/#scene-6/8');
+  await page.getByRole('button', {name: 'Quellen & Backup'}).click();
+  await page.keyboard.press('ArrowRight');
+  expect(await hash(page)).toBe('#scene-6/8');
+  await page.getByRole('dialog').getByText('B6', {exact: false}).first().click();
+  expect(await hash(page)).toBe('#backup-6');
+  await page.getByRole('button', {name: /Zurück zu Szene 06/}).click();
+  expect(await hash(page)).toBe('#scene-6/8');
+});
+
+test('Offline: keine Anfragen ausser an den lokalen Server', async ({page}) => {
+  const external: string[] = [];
+  await page.route('**/*', route => {
+    const url = new URL(route.request().url());
+    if (url.hostname !== '127.0.0.1') { external.push(url.href); return route.abort(); }
+    return route.continue();
+  });
+  await page.goto('/#scene-1');
+  for (let i = 0; i < 80; i++) await page.keyboard.press('ArrowRight');
+  for (let b = 1; b <= 9; b++) await page.goto(`/#backup-${b}`);
+  await page.goto('/?presenter=1');
+  expect(external).toEqual([]);
+});

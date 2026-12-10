@@ -1,0 +1,134 @@
+/* Caleira Pitch — generated from tokens.json */
+:root, [data-theme="light"] {
+  --surface: #f7f2eb; /* Slide background. */
+  --surface-card: #efe6da; /* Cards, KPI tiles, info boxes. ink 14:1, ink-muted 4.9:1 (light) / 6.7:1 (dark). */
+  --line: #ddd2c4; /* Hairlines, step connectors, dividers. Decorative only, never text. */
+  --ink: #1e1a17; /* All titles and body text on surface or surface-card (15.5:1). Also the dark slide ground. */
+  --ink-muted: #6b6158; /* Captions, sources, footer on surface or surface-card (≥4.9:1). */
+  --accent-text: #b3301c; /* Kickers and the few coloured words. 5.6:1 on cream; amber 8.3:1 on soot. */
+  --ember: #b3301c; /* Primary accent fill: step circles, MVP pill, the key number (≥36pt). Text on it: on-ember. */
+  --flame: #e5700f; /* Secondary accent fill: Stufe 2, bars, big numbers on soot (5.5:1). Never small text on cream (2.8:1). Text on it: ink #1E1A17. */
+  --amber: #f2a33a; /* Glow: Stufe 3, highlights on soot slides (8.3:1). Never text on cream (1.9:1). Text on it: ink #1E1A17. */
+  --glut: #8c2414; /* Deep ember for rare emphasis on large shapes; cream text 7.9:1. */
+  --on-ember: #f7f2eb; /* Text on ember or glut fills (5.6:1 / 7.9:1). */
+  --stage-mvp: #5e4434; /* MVP pill fill (Espresso); text on-ember. */
+  --stage-2: #8a5a3b; /* Stufe 2 pill fill (Cognac); text on-ember. */
+  --stage-3: #ad8c62; /* Stufe 3 pill fill (Karamell); text on-ember. */
+  --stage-ki: #7d8b6e; /* KI-Pilot pill fill (Salbei); text on-ember. */
+}
+[data-theme="dark"] {
+  --surface: #1e1a17;
+  --surface-card: #2a2420;
+  --line: #3d352f;
+  --ink: #f7f2eb;
+  --ink-muted: #b5a99c;
+  --accent-text: #f2a33a;
+  --ember: #b3301c;
+  --flame: #e5700f;
+  --amber: #f2a33a;
+  --glut: #8c2414;
+  --on-ember: #f7f2eb;
+  --stage-mvp: #5e4434;
+  --stage-2: #8a5a3b;
+  --stage-3: #ad8c62;
+  --stage-ki: #7d8b6e;
+}
+:root {
+  --space-xs: 8px; /* Label to text inside a card; kicker to title. */
+  --space-s: 16px; /* Card padding. */
+  --space-m: 24px; /* Gutter between cards and columns. */
+  --space-l: 40px; /* Slide margin left/right (pt). */
+  --radius-s: 4px; /* Requirement tags (R1–R8). */
+  --radius-m: 8px; /* Cards, KPI tiles, boxes. */
+  --radius-full: 999px; /* Stage pills and step circles. */
+  --font-serif: Georgia, "Times New Roman", serif;
+  --font-sans: Aptos, Calibri, "Segoe UI", system-ui, sans-serif;
+  --text-title-hero: 400 48px/52px var(--font-serif);
+  --text-section: 400 40px/44px var(--font-serif);
+  --text-slide-title: 400 30px/36px var(--font-serif);
+  --text-kicker: 700 12px/16px var(--font-sans);
+  --text-lead: 400 18px/26px var(--font-sans);
+  --text-card-title: 700 15px/20px var(--font-sans);
+  --text-body: 400 14px/20px var(--font-sans);
+  --text-caption: 400 11px/15px var(--font-sans);
+  --text-kpi-xl: 700 54px/56px var(--font-sans);
+  --text-kpi: 700 36px/40px var(--font-sans);
+  --text-step: 700 16px/20px var(--font-sans);
+}
+.title-hero {
+  font-family: var(--font-serif);
+  font-size: 48px;
+  line-height: 52px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.section {
+  font-family: var(--font-serif);
+  font-size: 40px;
+  line-height: 44px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.slide-title {
+  font-family: var(--font-serif);
+  font-size: 30px;
+  line-height: 36px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.kicker {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.lead {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.card-title {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.caption {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  line-height: 15px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.kpi-xl {
+  font-family: var(--font-sans);
+  font-size: 54px;
+  line-height: 56px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.kpi {
+  font-family: var(--font-sans);
+  font-size: 36px;
+  line-height: 40px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.step {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 700;
+  letter-spacing: 0;
+}

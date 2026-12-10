@@ -9,35 +9,21 @@
     "preview": "vite preview --host 127.0.0.1",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "video:studio": "remotion studio video/index.ts",
-    "video:render": "remotion render video/index.ts CaleiraJourney public/media/caleira-customer-journey.mp4 --codec h264 --concurrency 2",
-    "export": "node scripts/export.mjs"
+    "export:pdf": "vite build && node scripts/export-pdf.mjs",
+    "qa": "vite build && node scripts/qa.mjs"
   },
   "dependencies": {
-    "@fontsource/bodoni-moda": "latest",
-    "@fontsource/manrope": "latest",
-    "@react-three/drei": "latest",
-    "@react-three/fiber": "^9.0.0",
-    "@remotion/cli": "latest",
-    "@remotion/three": "^4.0.543",
-    "gsap": "latest",
     "lucide-react": "latest",
     "motion": "latest",
     "react": "latest",
-    "react-dom": "latest",
-    "remotion": "latest",
-    "three": "latest",
-    "zustand": "latest"
+    "react-dom": "latest"
   },
   "devDependencies": {
     "@playwright/test": "latest",
-    "@tailwindcss/vite": "latest",
     "@types/node": "latest",
     "@types/react": "latest",
     "@types/react-dom": "latest",
-    "@types/three": "latest",
     "@vitejs/plugin-react": "latest",
-    "tailwindcss": "latest",
     "typescript": "latest",
     "vite": "latest",
     "vitest": "latest"

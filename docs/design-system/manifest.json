@@ -1,0 +1,11 @@
+{
+  "manifestVersion": 3,
+  "name": "Caleira Pitch",
+  "namespace": "CaleiraPitch",
+  "files": [
+    "tokens.css"
+  ],
+  "libraries": [],
+  "components": [],
+  "assetGroups": []
+}

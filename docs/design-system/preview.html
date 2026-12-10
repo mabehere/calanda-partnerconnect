@@ -1,0 +1,51 @@
+<!-- @dsCard height=312 -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Caleira Pitch</title>
+<style>
+  html, body { margin:0; height:100%; }
+  body { background:var(--surface); color:var(--ink); font-family:var(--font-sans); overflow:hidden; }
+  .cover { position:relative; height:312px; overflow:hidden; }
+  .art { position:absolute; top:0; left:480px; width:480px; height:312px; overflow:hidden; }
+  .art svg { display:block; width:480px; height:312px; }
+  .slab { fill:var(--ink); }
+  .ember { fill:var(--ember); }
+  .flame { fill:var(--flame); }
+  .amber { fill:var(--amber); }
+  .blk { rx:var(--radius-m); }
+  .words { position:absolute; left:var(--space-l); bottom:var(--space-l); max-width:440px; }
+  .name { margin:0; font-family:var(--font-serif); font-size:104px; line-height:.95; font-weight:400; letter-spacing:-.01em; color:var(--ink); }
+  .tag { margin:var(--space-s) 0 0 4px; font-size:14px; line-height:20px; color:var(--ink-muted); }
+</style>
+</head>
+<body>
+<div class="cover">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 480 312" width="480" height="312">
+<!--
+  blocks      ink slab 208×288 bled off the top (the oven body, largest) · ember 112×152 · amber 112×64 · flame 128×232 bleeding off the right edge — ≈33% of 960×312
+  arrangement one tall slab with satellites, all bottoms on one line space-l above the edge, gutters space-s
+  pattern     literal motif, the oven window: three concentric arches (ember, flame, amber) cut into the slab, from "fire seen through an oven window" in the README; widths 144/96/48 = space-m multiples
+  scales      gutters space-s (16), bottom inset space-l (40), block corners radius-m, arch rx = half their width
+-->
+<defs><clipPath id="window"><rect x="0" y="0" width="480" height="232"/></clipPath></defs>
+<rect class="slab blk" x="24" y="-16" width="208" height="288"/>
+<g clip-path="url(#window)">
+  <rect class="ember" x="56" y="64" width="144" height="400" rx="72"/>
+  <rect class="flame" x="80" y="112" width="96" height="400" rx="48"/>
+  <rect class="amber" x="104" y="160" width="48" height="400" rx="24"/>
+</g>
+<rect class="amber blk" x="248" y="40" width="112" height="64"/>
+<rect class="ember blk" x="248" y="120" width="112" height="152"/>
+<rect class="flame blk" x="376" y="40" width="128" height="232"/>
+</svg>
+</div>
+<div class="words">
+<h1 class="name">Caleira<br>Pitch</h1>
+<p class="tag">Cream for reading, soot for moments, fire for meaning.</p>
+</div>
+</div>
+</body>
+</html>

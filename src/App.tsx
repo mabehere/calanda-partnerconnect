@@ -1,40 +1,229 @@
-import {lazy,Suspense,useEffect,useRef,useState} from 'react';
-import {AnimatePresence,motion} from 'motion/react';
-import gsap from 'gsap';
-import {ArrowRight,ArrowLeft,Maximize,Minimize,Grid2X2,NotebookPen,X,Play,Pause,ChevronRight,Download,Flame,MonitorUp,RotateCcw} from 'lucide-react';
-import {SCENES} from './content/scenes';
-import {CASE,PLAN,chf} from './data/case';
-import {Demo} from './components/Demos';
-import Partner from './components/Partner';
-import BusinessCase from './components/BusinessCase';
-import {Marketing,Website,Architecture,AIChoice,KPIs,Roadmap,Budget} from './components/Details';
-const Journey=lazy(()=>import('./components/Journey'));
-const Hero=lazy(()=>import('./components/Journey').then(m=>({default:m.HeroStove})));
-const getScene=()=>Math.max(0,Math.min(18,Number(location.hash.match(/scene-(\d+)/)?.[1]??1)-1));
-const time=(s:number)=>`${Math.floor(s/60).toString().padStart(2,'0')}:${(s%60).toString().padStart(2,'0')}`;
-const acts=[{name:'Die Reibung',start:0,end:4},{name:'Die Vision',start:5,end:5},{name:'Der Beweis',start:6,end:13},{name:'Der Wert',start:14,end:15},{name:'Die Entscheidung',start:16,end:18}];
-export default function App(){const [scene,setScene]=useState(getScene),[chapters,setChapters]=useState(false),[notes,setNotes]=useState(false),[reduced,setReduced]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches),[running,setRunning]=useState(false),[elapsed,setElapsed]=useState(0),[full,setFull]=useState(false),[source,setSource]=useState(false);const presenter=new URLSearchParams(location.search).has('presenter');const channel=useRef<BroadcastChannel|null>(null);const stage=useRef<HTMLDivElement>(null);const s=SCENES[scene];
- function go(i:number){const n=Math.max(0,Math.min(18,i));setScene(n);location.hash=`scene-${n+1}`;channel.current?.postMessage({scene:n});setChapters(false)}
- useEffect(()=>{const c=new BroadcastChannel('caleira-presenter');channel.current=c;c.onmessage=e=>{if(typeof e.data.scene==='number'){setScene(e.data.scene);location.hash=`scene-${e.data.scene+1}`}if(typeof e.data.elapsed==='number')setElapsed(e.data.elapsed)};return()=>c.close()},[]);
- useEffect(()=>{const change=()=>setScene(getScene());window.addEventListener('hashchange',change);return()=>window.removeEventListener('hashchange',change)},[]);
- useEffect(()=>{const handler=(e:KeyboardEvent)=>{const el=e.target as HTMLElement;if(e.key==='Escape'){setNotes(false);setChapters(false);setSource(false);return}if(chapters||source){if(e.key==='Tab'){const nodes=Array.from(document.querySelectorAll<HTMLElement>('.overlay button,.overlay a'));const first=nodes[0],last=nodes[nodes.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}return}if(['INPUT','TEXTAREA','SELECT','VIDEO'].includes(el.tagName)||el.isContentEditable||(['BUTTON','A'].includes(el.tagName)&&e.code==='Space'))return;if(e.key==='ArrowRight'||e.code==='Space'){e.preventDefault();go(scene+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(scene-1)}};window.addEventListener('keydown',handler);return()=>window.removeEventListener('keydown',handler)},[scene,chapters,source]);
- useEffect(()=>{if(!running||presenter)return;const timer=setInterval(()=>setElapsed(e=>{channel.current?.postMessage({elapsed:e+1});return e+1}),1000);return()=>clearInterval(timer)},[running,presenter]);
- useEffect(()=>{if(!stage.current||reduced)return;const ctx=gsap.context(()=>gsap.fromTo('.scene-header .eyebrow',{opacity:0,y:8},{opacity:1,y:0,duration:.6}),stage);return()=>ctx.revert()},[scene,reduced]);
- useEffect(()=>{const change=()=>setFull(!!document.fullscreenElement);document.addEventListener('fullscreenchange',change);return()=>document.removeEventListener('fullscreenchange',change)},[]);
- if(presenter)return <div className="presenter-window"><div className="row-between"><span className="brand">SUPER TROOPER / PRESENTER</span><b>{time(elapsed)} / 30:00</b></div><h1>{String(scene+1).padStart(2,'0')} · {s.title}</h1><p className="presenter-cue">{s.cue}</p><article>{s.notes}</article><p>Zeitbudget: {time(s.seconds)} · Kriterien: {s.criteria.join(', ')}</p><p>Nächste Szene: {SCENES[scene+1]?.title??'Kundengespräch · 15 Minuten'}</p><div className="action-row"><button onClick={()=>go(scene-1)}>Zurück</button><button className="primary" onClick={()=>go(scene+1)}>Weiter</button></div></div>;
- return <div className={`app ${reduced?'reduced':''}`} ref={stage}><a className="skip-link" href="#main">Zum Inhalt</a><header className="topbar"><a className="caleira-logo" href="#scene-1" onClick={()=>go(0)}><Flame size={27} strokeWidth={1.2}/><span>CALEIRA<small>FEUERTECHNIK</small></span></a><div className="top-center"><span className="tiny-line"/>PARTNERCONNECT <span className="muted">/</span> MANAGEMENT PITCH</div><div className="top-actions"><button className="quiet" aria-label="Animationen reduzieren" aria-pressed={reduced} onClick={()=>setReduced(!reduced)}><span className={`motion-dot ${reduced?'off':''}`}/><span>Motion {reduced?'aus':'an'}</span></button><button aria-label="Sprechernotizen" className={notes?'selected':''} onClick={()=>setNotes(!notes)}><NotebookPen size={17}/></button><button aria-label={full?'Vollbild beenden':'Vollbild starten'} onClick={async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{setNotes(true)}}}>{full?<Minimize size={17}/>:<Maximize size={17}/>}</button></div></header>
- <aside className="side-rail"><span className="rail-caption">FROM FIRE TO FLOW</span><div>{acts.map((a,i)=><button key={a.name} aria-label={a.name} title={a.name} className={scene>=a.start&&scene<=a.end?'active':''} onClick={()=>go(a.start)}><span>0{i+1}</span><i/></button>)}</div><span className="rail-bottom">CH / 2026</span></aside>
- <main id="main" className={`main scene-${scene+1}`}><AnimatePresence mode="wait"><motion.div className="scene" key={scene} initial={{opacity:0,y:reduced?0:12}} animate={{opacity:1,y:0}} exit={{opacity:0,y:reduced?0:-8}} transition={{duration:reduced?0:.22}}>
- {scene===0?<div className="hero"><div className="hero-copy"><div className="eyebrow"><span/>CALEIRA × SUPER TROOPER</div><h1>From fire<br/>to <em>flow.</em></h1><p className="hero-sub">Das Feuer begeistert.<br/>Die Beziehung entscheidet.</p><p className="hero-body">Eine neue Verbindung zwischen Caleira<br/>und ihren {CASE.partners} Vertriebspartnern.</p><button className="hero-cta" onClick={()=>{setRunning(true);go(1)}}>Die Geschichte beginnt<ArrowRight size={20}/></button><div className="hero-meta"><span>30 MINUTEN</span><i/><span>19 PERSPEKTIVEN</span><i/><span>EINE BEZIEHUNG</span></div></div><div className="hero-art"><Suspense fallback={<div className="loading-art">Das Feuer erwacht …</div>}><Hero reduced={reduced}/></Suspense><div className="art-topline"><span>ENGINEERED FOR WARMTH.</span><span>01—19</span></div><div className="art-caption"><span className="live-dot"/><span>Die Scheibe ist gesprungen. Marco ruft an.<br/><strong>Aber wer bei Caleira weiss Bescheid?</strong></span></div><div className="product-label">ALPIN 80<span>FIKTIVES PRODUKTMODELL</span></div></div></div>:<><div className="scene-header"><p className="eyebrow"><span/>{s.eyebrow}</p><div><h1>{s.title}</h1><p>{s.message}</p></div></div><div className="scene-content">{scene===1?<Network/>:scene===2?<Baseline/>:scene===3?<Suspense fallback={<p>Die Miniaturwelt wird aufgebaut …</p>}><Journey reduced={reduced}/></Suspense>:scene===4?<Friction/>:scene===5?<Vision/>:scene===6?<Demo kind="lead"/>:scene===7?<Partner/>:scene===8?<Demo kind="order"/>:scene===9?<Demo kind="ticket"/>:scene===10?<Marketing/>:scene===11?<Website/>:scene===12?<Architecture/>:scene===13?<AIChoice/>:scene===14?<KPIs/>:scene===15?<BusinessCase/>:scene===16?<Roadmap/>:scene===17?<Budget/>:<Finale onDemo={()=>go(7)}/>}</div></>}
- </motion.div></AnimatePresence></main>
- <footer className="footer"><button className="chapter-button" onClick={()=>setChapters(true)}><Grid2X2 size={17}/><span>Kapitelübersicht</span></button><div className="scene-progress"><span>{String(scene+1).padStart(2,'0')}<i>/ 19</i></span><div>{SCENES.map((_,i)=><button key={i} aria-label={`Szene ${i+1}: ${SCENES[i].title}`} className={i<=scene?'complete':''} onClick={()=>go(i)}/>)}</div></div><div className="footer-right"><button className="source-button" onClick={()=>setSource(true)}>Quellen & Backup</button><button aria-label="Vorherige Szene" onClick={()=>go(scene-1)}><ArrowLeft size={18}/></button><button className="next-button" aria-label="Nächste Szene" onClick={()=>go(scene+1)}><span>Weiter</span><ArrowRight size={18}/></button></div></footer>
- {chapters&&<div className="overlay" role="dialog" aria-modal="true" aria-label="Kapitelübersicht" onKeyDown={e=>{if(e.key==='Escape')setChapters(false)}}><div className="overlay-panel"><div className="row-between"><h2>Die Geschichte im Überblick.</h2><button autoFocus aria-label="Kapitelübersicht schliessen" onClick={()=>setChapters(false)}><X/></button></div><div className="chapter-grid">{SCENES.map((s,i)=><button key={s.title} className={scene===i?'active':''} onClick={()=>go(i)}><span>{String(i+1).padStart(2,'0')}</span><strong>{s.title.replace('\n',' ')}</strong><small>{time(s.seconds)}</small></button>)}</div></div></div>}
- {notes&&<aside className="notes-panel"><div className="row-between"><span className="overline">PRESENTER / SZENE {scene+1}</span><button aria-label="Notizen schliessen" onClick={()=>setNotes(false)}><X size={17}/></button></div><div className="timer"><strong>{time(elapsed)}</strong><span>/ 30:00</span><button aria-label={running?'Timer pausieren':'Timer starten'} onClick={()=>setRunning(!running)}>{running?<Pause size={17}/>:<Play size={17}/>}</button><button aria-label="Timer zurücksetzen" onClick={()=>{setElapsed(0);setRunning(false)}}><RotateCcw size={15}/></button></div><p>Zeitbudget dieser Szene: <strong>{time(s.seconds)}</strong></p><h3>{s.title}</h3><div className="presenter-cue">{s.cue}</div><p>{s.notes}</p><p className="mini-note">Kriterien: {s.criteria.join(' · ')}<br/>Nachweis: {s.proof}<br/>Nächste Szene: {SCENES[scene+1]?.title??'Kundengespräch'}</p><button onClick={()=>window.open(`/?presenter=1#scene-${scene+1}`,'caleira-presenter','width=900,height=800')}><MonitorUp size={16}/>Separates Presenter-Fenster</button></aside>}
- {source&&<div className="overlay" role="dialog" aria-modal="true" aria-label="Quellen und Downloads"><div className="overlay-panel sources"><div className="row-between"><h2>Transparent. Nachvollziehbar.</h2><button autoFocus aria-label="Quellen schliessen" onClick={()=>setSource(false)}><X/></button></div><p>Case-Fakten: FHGR Pitch-Case 2026 und Bewertungsraster 2026, vollständig abgeglichen. Lösungsplattform: Salesforce (Sales Cloud und Service Cloud im MVP, Experience Cloud und Marketing später). Das ERP bleibt führend.</p><p>Caleira AG, Super Trooper, Figuren, Produkte und individuelle Vorgänge sind fiktiv. Ziele, Preise, Projektkosten und Pilotgrössen sind ausdrücklich Modellannahmen. ERP, Login, E-Mail und KI sind lokale Simulationen.</p><div className="download-list"><a href="/downloads/caleira-pitch.pdf" download><Download/>19 Szenen · PDF-Präsentation</a><a href="/downloads/caleira-demo-backup.pdf" download><Download/>Lesbares Demo-Backup</a><a href="/media/caleira-customer-journey.mp4" download><Download/>Customer Journey · MP4</a><a href="/downloads/nachweise.md" download><Download/>Nachweismatrix & Quellenstatus</a></div><p className="mini-note">KI-Offenlegung: Struktur, Texte, Code, eigene 3D-Geometrien und Dokumente wurden mit KI-Unterstützung erstellt (Codex, Claude Code) und vom Team Super Trooper geprüft. Keine realen Kundendaten oder Nachrichten verwendet.</p></div></div>}
- </div>
+// Shell der Präsentation: Szenen-Engine (Hash + Schritte), Chrome, Overlays, Presenter-Sync.
+// Inhalte kommen aus src/content/scenes.de.ts, Szenen-Layouts aus src/scenes/.
+import {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react';
+import {motion, MotionConfig} from 'motion/react';
+import {MAIN_SCENES} from './content/scenes.de';
+import {first, hrefToPos, last, next, parseHash, prev, samePos, sceneAt, toHash, type Pos} from './lib/nav';
+import {Navigate, ReducedMotion, StageOverlay} from './lib/util';
+import {sceneComponent} from './scenes';
+import {BottomBar, Rail, TopBar} from './shell/Chrome';
+import {Notes, Overview, Sources} from './shell/Overlays';
+import Presenter from './shell/Presenter';
+import Print from './shell/Print';
+import {CHANNEL, type Msg} from './shell/channel';
+
+const QUERY = new URLSearchParams(location.search);
+
+export default function App() {
+  if (QUERY.has('print')) return <Print/>;
+  return QUERY.has('presenter') ? <Presenter/> : <Pitch/>;
 }
-function Network(){return <div className="network-scene"><div className="network-graphic"><svg viewBox="0 0 650 360" role="img" aria-label="Vier Caleira-Standorte Chur, Locarno, Hamburg und Paris, schematisch ohne geografischen Massstab"><path d="M290 235L230 300M290 235L370 65M290 235L95 165"/><path d="M95 165L370 65L230 300Z" className="faint"/>{[[290,235,'Chur · Hauptsitz'],[230,300,'Locarno'],[370,65,'Hamburg'],[95,165,'Paris']].map(([x,y,t],i)=><g key={String(t)}><circle cx={x} cy={y} r={i===0?14:8}/><circle cx={x} cy={y} r={i===0?26:16} className="halo"/><text x={+x+26} y={+y+5}>{t}</text></g>)}</svg><span className="graphic-caption">EIN NETZWERK ÜBER GRENZEN HINWEG · SCHEMATISCH</span></div><div className="network-numbers"><div><strong>{CASE.partners}</strong><span>aktive Vertriebspartner<br/>Unser wichtigster Vertriebskanal.</span></div><div><strong>{CASE.employees}</strong><span>Mitarbeitende<br/>Vier Standorte. Gemeinsame Verantwortung.</span></div><p>Caleira verkauft über Fachpartner.<br/><b>Inspiration für Endkunden. Kein B2C-Checkout im MVP.</b></p></div></div>}
-function Baseline(){return <div className="baseline"><div className="baseline-col"><span className="overline">01 / PARTNERAKQUISE</span><strong>{CASE.acquisition.responseDays}<small>Arbeitstage</small></strong><h3>bis zur ersten<br/>persönlichen Antwort</h3><div className="data-list"><div><span>Anfragen / Monat</span><b>{CASE.acquisition.requests}</b></div><div><span>Davon qualifiziert</span><b>{CASE.acquisition.qualified}</b></div><div><span>Neue Partner nach 90 Tagen</span><b>{CASE.acquisition.newPartners}</b></div></div></div><div className="baseline-col"><span className="overline">02 / BESTELLUNGEN</span><strong>{CASE.orders.manualShare}<small>Prozent manuell</small></strong><h3>vom Auftrag<br/>zur ERP-Erfassung</h3><div className="data-list"><div><span>Bestellungen / Monat</span><b>{CASE.orders.monthly.toLocaleString('de-CH')}</b></div><div><span>Je manuelle Übertragung</span><b>{CASE.orders.minutes} Min.</b></div><div><span>Rechnerischer Aufwand</span><b>96 h / Monat</b></div></div></div><div className="baseline-col"><span className="overline">03 / SERVICE</span><strong>{CASE.service.incompleteShare}<small>Prozent unvollständig</small></strong><h3>wenn ein<br/>Servicefall eingeht</h3><div className="data-list"><div><span>Servicefälle / Monat</span><b>{CASE.service.monthly}</b></div><div><span>Bis zur Klärung · Median</span><b>{CASE.service.clarificationDays} Arbeitstage</b></div><div><span>Unvollständige Fälle</span><b>70 / Monat</b></div></div></div><div className="source-footnote">Case-Werte: FHGR Pitch-Case 2026 · Mediane sind keine Durchschnitte.</div></div>}
-function Friction(){const [after,setAfter]=useState(false);return <div className={`friction ${after?'after':''}`}><div className="tabs"><button className={!after?'active':''} onClick={()=>setAfter(false)}>Heute · Informationsbrüche</button><button className={after?'active':''} onClick={()=>setAfter(true)}>MVP · Gemeinsamer Kontext</button></div><div className="friction-canvas">{(after?['ERP-Referenz','Partnerübersicht','Zuständigkeit','Ticket-Historie']:['ERP-Auftrag','Excel-Liste','Persönliches Postfach','Offene Rückfrage']).map((t,i)=><div key={t} style={{rotate:after?'0deg':`${(i%2?1:-1)*(3+i)}deg`}}><span>0{i+1}</span><h3>{t}</h3><p>{after?['Führende Daten bleiben im ERP.','Aktivitäten standortübergreifend sehen.','Nächste Handlung und Vertretung kennen.','Von Eingang bis Abschluss nachvollziehbar.'][i]:['Die Bestellung existiert.','Doch welche Version stimmt?','Wer übernimmt bei Abwesenheit?','Was fehlt noch zur Lösung?'][i]}</p></div>)}</div><p className="editorial-line">{after?'Eine Aufgabe. Ein Mensch. Ein nächster Schritt.':'Das Problem ist selten die Information. Es ist der fehlende Zusammenhang.'}</p></div>}
-function Vision(){return <div className="vision"><div className="vision-word">Partner<span>Connect</span><i>CRM + ERP</i></div><div className="scope"><div><span className="overline">IN SECHS MONATEN / MVP</span>{[['R1','Partnerübersicht'],['R2','Lead & Verkaufschance'],['R5','Serviceprozess'],['R7','Systeme & Daten']].map(([id,t])=><div key={id}><span>{id}</span><strong>{t}</strong><ChevronRight size={17}/></div>)}</div><div><span className="overline">GESTAFFELT / NACH DEM MVP</span>{[['R3','Marketing Journey'],['R4','B2B-Bestellportal'],['R6','Website & Content'],['R8','KI-Entscheid']].map(([id,t])=><div key={id}><span>{id}</span><strong>{t}</strong></div>)}</div></div></div>}
-function Finale({onDemo}:{onDemo:()=>void}){return <div className="finale"><div><p className="final-quote">Vier Standorte.<br/>{CASE.partners} Partner.<br/><em>Eine verlässliche Beziehung.</em></p><button className="hero-cta" onClick={onDemo}>Marcos Partnerübersicht öffnen<ArrowRight size={18}/></button></div><aside><span className="overline">UNSER ENTSCHEIDUNGSANTRAG</span><h3>Das Fundament<br/>jetzt freigeben.</h3><div className="data-list"><div><span>MVP</span><strong>R1 · R2 · R5 · R7</strong></div><div><span>Zeitraum</span><strong>{CASE.limits.months} Monate</strong></div><div><span>Planbudget</span><strong>{chf(PLAN.investment)}</strong></div><div><span>Betrieb / Monat</span><strong>{chf(PLAN.monthly)}</strong></div></div><p>MVP freigeben. Sponsor und je eine verantwortliche Person für Vertrieb und Service benennen. Bis Ende Januar Zugang zum ERP-Verantwortlichen.</p><span className="tag">JETZT: 15 MINUTEN KUNDENGESPRÄCH</span></aside></div>}
+
+/** Bühne 960 × 540, gleichmässig skaliert in den freien Platz. */
+function useStageScale() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => {
+      const {width, height} = e.contentRect;
+      setScale(Math.max(0.1, Math.min(width / 960, height / 540)));
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return {ref, scale};
+}
+
+function Pitch() {
+  const [pos, setPos] = useState<Pos>(() => parseHash(location.hash));
+  const [returnTo, setReturnTo] = useState<Pos | null>(null);
+  const [reduced, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [notes, setNotes] = useState(false);
+  const [overview, setOverview] = useState(false);
+  const [sources, setSources] = useState(false);
+  const [full, setFull] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+  const [running, setRunning] = useState(false);
+  const [overlayEl, setOverlayEl] = useState<HTMLDivElement | null>(null);
+  const {ref: viewport, scale} = useStageScale();
+  const channel = useRef<BroadcastChannel | null>(null);
+
+  const scene = sceneAt(pos);
+  const sceneEl = useRef<HTMLElement>(null);
+  const previousScene = useRef<string | null>(null);
+
+  // Beim Zurückblättern bereits erreichte Schritte ohne erneuten Aufbau zeigen.
+  // Die kurze Überblendung der Szene selbst bleibt erhalten.
+  useLayoutEffect(() => {
+    if (previousScene.current !== scene.id && pos.step > 0) {
+      const content = sceneEl.current?.firstElementChild;
+      content?.getAnimations({subtree: true}).forEach(animation => animation.finish());
+    }
+    previousScene.current = scene.id;
+  }, [scene.id, pos.step]);
+
+  const go = useCallback((p: Pos) => {
+    setPos(cur => {
+      if (cur.kind === 'main' && p.kind === 'backup') setReturnTo(cur);
+      if (p.kind === 'main') setReturnTo(null);
+      return samePos(cur, p) ? cur : p;
+    });
+  }, []);
+
+  const forward = useCallback(() => {
+    setPos(cur => {
+      const n = next(cur);
+      if (cur.kind === 'main' && cur.index === 0 && n !== cur) setRunning(r => r || true); // Timer startet beim ersten «Weiter»
+      return n;
+    });
+  }, []);
+  const back = useCallback(() => setPos(cur => prev(cur)), []);
+
+  const navigateHref = useCallback((href: string) => {
+    const p = hrefToPos(href);
+    if (p) { setOverview(false); setSources(false); go(p); }
+  }, [go]);
+
+  const toggleFull = useCallback(async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch { /* Vollbild nicht erlaubt: Chrome bleibt sichtbar */ }
+  }, []);
+
+  // Hash ↔ Position
+  useEffect(() => {
+    const h = toHash(pos);
+    if (location.hash !== h) history.replaceState(null, '', h);
+  }, [pos]);
+  useEffect(() => {
+    const onHash = () => go(parseHash(location.hash));
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, [go]);
+
+  useEffect(() => {
+    const preference = matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setReduced(preference.matches);
+    preference.addEventListener('change', sync);
+    return () => preference.removeEventListener('change', sync);
+  }, []);
+
+  // Vollbild
+  useEffect(() => {
+    const onFs = () => setFull(!!document.fullscreenElement);
+    document.addEventListener('fullscreenchange', onFs);
+    return () => document.removeEventListener('fullscreenchange', onFs);
+  }, []);
+
+  // Timer
+  useEffect(() => {
+    if (!running) return;
+    const t = setInterval(() => setElapsed(e => e + 1), 1000);
+    return () => clearInterval(t);
+  }, [running]);
+
+  // Presenter-Fenster: Hauptfenster führt den Zustand
+  const latest = useRef({pos, elapsed, running});
+  latest.current = {pos, elapsed, running};
+  useEffect(() => {
+    const c = new BroadcastChannel(CHANNEL);
+    channel.current = c;
+    c.onmessage = (e: MessageEvent<Msg>) => {
+      const m = e.data;
+      if (m.t === 'hello') c.postMessage({t: 'state', ...latest.current} satisfies Msg);
+      if (m.t === 'nav') navigateHref(m.href);
+      if (m.t === 'cmd') {
+        if (m.cmd === 'next') forward();
+        if (m.cmd === 'prev') back();
+        if (m.cmd === 'timer') setRunning(r => !r);
+        if (m.cmd === 'reset') { setRunning(false); setElapsed(0); }
+      }
+    };
+    return () => c.close();
+  }, [forward, back, navigateHref]);
+  useEffect(() => {
+    channel.current?.postMessage({t: 'state', pos, elapsed, running} satisfies Msg);
+  }, [pos, elapsed, running]);
+
+  // Tastatur
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement;
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName) || el.isContentEditable) {
+        if (e.key === 'Escape') { el.blur(); e.preventDefault(); }
+        return;
+      }
+      if (e.key === 'Escape') {
+        if (sources) setSources(false);
+        else if (overview) setOverview(false);
+        else if (notes) setNotes(false);
+        return;
+      }
+      if (overview || sources || e.altKey || e.ctrlKey || e.metaKey) return;
+      const onControl = el.tagName === 'BUTTON' || el.tagName === 'A';
+      switch (e.key) {
+        case 'ArrowRight': case 'PageDown': e.preventDefault(); forward(); break;
+        case ' ': if (onControl) return; e.preventDefault(); forward(); break;
+        case 'ArrowLeft': case 'PageUp': e.preventDefault(); back(); break;
+        case 'Home': e.preventDefault(); go(first(pos.kind)); break;
+        case 'End': e.preventDefault(); go(last(pos.kind)); break;
+        case 'f': case 'F': e.preventDefault(); void toggleFull(); break;
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [sources, overview, notes, pos.kind, forward, back, go, toggleFull]);
+
+  const Scene = sceneComponent(scene.id);
+  const returnScene = returnTo ? sceneAt(returnTo) : null;
+
+  return (
+    <ReducedMotion.Provider value={reduced}>
+      <Navigate.Provider value={navigateHref}>
+        <MotionConfig reducedMotion={reduced ? 'always' : 'never'}>
+          <div className={`app ${full ? 'is-full' : ''} ${reduced ? 'reduced' : ''}`} data-theme={scene.theme}>
+            {!full && <TopBar reduced={reduced} onMotion={() => setReduced(r => !r)} notes={notes} onNotes={() => setNotes(n => !n)} full={full} onFull={toggleFull}/>}
+            {!full && <Rail current={pos.kind === 'main' ? scene.chapter : null} onChapter={id => go({kind: 'main', index: MAIN_SCENES.findIndex(s => s.chapter === id), step: 0})}/>}
+            <main className="viewport" ref={viewport}>
+              <div className="stage-box" style={{width: 960 * scale, height: 540 * scale}}>
+                <div className="stage" style={{transform: `scale(${scale})`}}>
+                  <StageOverlay.Provider value={overlayEl}>
+                    <motion.section
+                      ref={sceneEl} key={scene.id} className="scene" data-scene={scene.id} aria-label={scene.title}
+                      initial={reduced ? false : {opacity: 0}} animate={{opacity: 1}}
+                      transition={{duration: reduced ? 0 : 0.3, ease: [0.22, 0.7, 0.24, 1]}}
+                    >
+                      <Scene scene={scene} step={pos.step}/>
+                    </motion.section>
+                  </StageOverlay.Provider>
+                  <div className="stage-overlay" ref={setOverlayEl}/>
+                </div>
+              </div>
+            </main>
+            <BottomBar
+              pos={pos} full={full}
+              onOverview={() => setOverview(true)} onSources={() => setSources(true)}
+              onBack={back} onNext={forward}
+              onJump={i => go({kind: 'main', index: i, step: 0})}
+              returnLabel={returnScene ? `Zurück zu Szene ${returnScene.label}` : null}
+              onReturn={() => returnTo && go(returnTo)}
+            />
+            {notes && (
+              <Notes
+                pos={pos} elapsed={elapsed} running={running}
+                onToggleTimer={() => setRunning(r => !r)} onResetTimer={() => { setRunning(false); setElapsed(0); }}
+                onClose={() => setNotes(false)}
+                onPresenter={() => window.open(`${location.pathname}?presenter=1${toHash(pos)}`, 'caleira-presenter', 'width=1100,height=800')}
+              />
+            )}
+            {overview && <Overview pos={pos} onJump={i => { setOverview(false); go({kind: 'main', index: i, step: 0}); }} onClose={() => setOverview(false)}/>}
+            {sources && <Sources onBackup={i => { setSources(false); go({kind: 'backup', index: i, step: 0}); }} onClose={() => setSources(false)}/>}
+          </div>
+        </MotionConfig>
+      </Navigate.Provider>
+    </ReducedMotion.Provider>
+  );
+}
