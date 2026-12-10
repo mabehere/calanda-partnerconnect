@@ -565,7 +565,7 @@ export const s13 = scene({
   body: {
     problem: { title: 'Problem', lines: ['35 % der Fälle kommen unvollständig an. Bis alles geklärt ist: Median 6 Arbeitstage.'] } as Card,
     solution: { title: 'Lösung', lines: ['Pflichtformular auf der Website. Bei Mail per Link zum vorausgefüllten Formular.'] } as Card,
-    goal: { title: 'Ziel', value: '35 % → {A:17 %|#backup-7}', label: 'unvollständige Fälle bei Eingang (KPI) + schnellere Bearbeitung' },
+    goal: { title: 'Ziel', value: '35 % → {A:17 %|#backup-7}', label: 'unvollständige Fälle bei Eingang (KPI) + schnellere Bearbeitung (Klärung im Median < 6 Arbeitstage)' },
     caption: 'Basis: Case. Ziel: eigene Annahme, Herleitung im Anhang.',
     drawer: {
       title: 'Methodik & Annahmen',
