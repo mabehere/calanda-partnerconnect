@@ -46,7 +46,6 @@ export default function Scene05({step}: SceneProps) {
         <Reveal show={step >= 1} className="grow"><Evidence data={b.example}/></Reveal>
       </div>
       <Reveal show={step >= 2} className="s05-targets">
-        <p className="kicker kt-kicker">{b.targetsLabel}</p>
         <div className="row stagger">
           {b.targets.map(t => <div key={t.value} className="grow">{t.key ? <GoalTile kpi={t}/> : <KpiTile kpi={t} compact run={step >= 2}/>}</div>)}
         </div>

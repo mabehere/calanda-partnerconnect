@@ -465,8 +465,10 @@ a { color: inherit; }
 .s05-value { color: var(--ink); flex: none; min-width: 96px; white-space: nowrap; }
 .s05-source { margin-top: auto; }
 .s05-targets { margin-top: 14px; display: flex; flex-direction: column; gap: var(--space-xs); }
-.s05-goal { display: flex; flex-direction: column; gap: 6px; padding: 14px var(--space-s); }
-.s05-goal .psg-value { margin-top: 2px; }
+.s05-goal { display: flex; flex-direction: column; gap: 4px; padding: 10px var(--space-s) 12px; }
+.s05-goal .psg-value { margin-top: 0; line-height: 1.05; }
+.s05-goal .comparison { margin: 2px 0 4px; gap: 5px; }
+.s05-goal .comparison > span { height: 7px; }
 
 /* Problem · Lösung · Ziel */
 .psg { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-m); margin-top: 32px; }
