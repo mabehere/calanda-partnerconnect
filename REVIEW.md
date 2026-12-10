@@ -74,7 +74,7 @@ Schreibweise im Content: `{A:Wert|#backup-N}`. Ein Test prüft, dass es genau 20
 
 ## 4. Widersprüche und Zahlen (nicht entschieden)
 
-- ☐ **Enterprise-Preis:** Folie 31 (B7) sagt «USD 175 statt 100 je Nutzer», Folie 32 (B8) sagt «USD 175 statt 125». Beides so übernommen. (Vermutung: 100 = Pro Suite ohne, 125 = mit API-Zugang; die 14 × 50 in B8 passen zu 125.) Bitte vereinheitlichen.
+- ☑ **Enterprise-Preis:** vereinheitlicht am 10.12.2026. B7 und B8 sagen jetzt beide «USD 175 statt 125 je Nutzer» (Pro Suite USD 100 + API-Zugang USD 25 = USD 125; die 14 × 50 in B8 passen nur zu 125).
 - ☐ **Szene 5:** Folie sagt «+30 % mehr gewonnene **Verkaufsabschlüsse**», die Notiz sagt «30 % mehr gewonnene **Verkaufschancen**». Welches stimmt mit der Iflexion-Quelle?
 - ☐ **Szene 10, Lösung:** «… in dem **Kunden** ihre Bestellungen selbständig erfassen». Gemeint sind wohl die Partner (B2B, kein Direktverkauf). Unverändert übernommen.
 - ☐ **Szene 4, Schublade «So kommen Partner ins CRM»:** Folie nennt Website-Formular, Kampagne, ERP-Import, Endkunden-Anfrage; die Notiz und Szene 6 nennen zusätzlich Messe und Aussendienst. Ergänzen?

@@ -36,7 +36,7 @@ Insgesamt: 12 Unit-Tests und 7 E2E-Tests, alle grün.
 
 1. **Titel:** Satztitel für die Szenen 8, 9, 10, 11, 12, 13, 15 sind Vorschläge (§2).
 2. **Annahmen:** Für drei Werte fehlt die Herleitung im Anhang: 6. August, Kontrollgruppe 10 %, 100 Pilotfälle (§3).
-3. **Widersprüche im Deck, nicht entschieden:** USD 175 statt 100 bzw. 125; «Verkaufsabschlüsse» oder «Verkaufschancen»; «Kunden» in Szene 10; Kanäle in Szene 4 (§4).
+3. **Widersprüche im Deck, nicht entschieden:** Enterprise-Basispreis USD 100 bzw. 125 (am 10.12.2026 auf «175 statt 125» vereinheitlicht); «Verkaufsabschlüsse» oder «Verkaufschancen»; «Kunden» in Szene 10; Kanäle in Szene 4 (§4).
 4. **Zeiten:** Alle Szenenzeiten ausser Maiks Block sind geschätzt (§6).
 5. **Gestaltung:** Umsetzungsentscheide aus Phase 1 und 2, unter anderem der ergänzte Kicker «Grundsatz» in Szene 17, die Monatskriterien in einer Schublade in Szene 19 und B2/B3 mit einem Schritt pro Stufe (§9–11).
 6. **Nachts ohne Rückfrage entschieden:** Inhalt des PDF, PDF im Repo, Test-Browser, Schriften (§12).

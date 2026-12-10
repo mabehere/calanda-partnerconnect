@@ -267,7 +267,6 @@ export const s04 = scene({
       role: 'Ofenbauer, Locarno',
       facts: [
         'Inhaber Bianchi Ofenbau SA, spricht Italienisch',
-        'Verkauft heute auch andere Marken',
         'Will schnelle Antworten, klare Preise und einen Ansprechpartner, der Bescheid weiss',
       ],
     },
@@ -566,7 +565,7 @@ export const s13 = scene({
   body: {
     problem: { title: 'Problem', lines: ['35 % der Fälle kommen unvollständig an. Bis alles geklärt ist: Median 6 Arbeitstage.'] } as Card,
     solution: { title: 'Lösung', lines: ['Pflichtformular auf der Website. Bei Mail per Link zum vorausgefüllten Formular.'] } as Card,
-    goal: { title: 'Ziel', value: '35 % → {A:17 %|#backup-7}', label: 'unvollständige Fälle bei Eingang (KPI) + schnellere Bearbeitung' },
+    goal: { title: 'Ziel', value: '35 % → {A:17 %|#backup-7}', label: 'unvollständige Fälle bei Eingang (KPI) + schnellere Bearbeitung (Klärung im Median < 6 Arbeitstage)' },
     caption: 'Basis: Case. Ziel: eigene Annahme, Herleitung im Anhang.',
     drawer: {
       title: 'Methodik & Annahmen',
@@ -1166,7 +1165,7 @@ export const b7 = scene({
         'Produkt: Agentforce for Service (Case Classification, Prompt Builder)',
         'Nutzung: USD 0.10 pro Aktion × (200 Fälle + 80 Mails) ≈ USD 28/Monat',
         'Daten: Speicherung in der Schweiz (Hyperforce). Sprachmodell speichert nichts und trainiert nicht mit den Daten (Trust Layer)',
-        'Voraussetzung: Case Classification und Agentforce erst ab Enterprise (USD 175 statt 100 je Nutzer). Mehrkosten über dem Monatsbudget, darum eigener Entscheid nach dem Pilot. Offen: Modellverarbeitung in der Region, Offerte ausstehend',
+        'Voraussetzung: Case Classification und Agentforce erst ab Enterprise (USD 175 statt 125 je Nutzer). Mehrkosten über dem Monatsbudget, darum eigener Entscheid nach dem Pilot. Offen: Modellverarbeitung in der Region, Offerte ausstehend',
       ] },
     ] as Card[],
     sources: 'Quellen KI-Pilot (Stand 26.11.2026): salesforce.com/agentforce/pricing · salesforce.com/service/ai/pricing · developer.salesforce.com/docs/ai/agentforce/guide/trust.html · salesforce.com/eu/products/hyperforce-switzerland',
