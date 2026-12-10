@@ -11,7 +11,7 @@ export function DemoCue({scene, cue}: {scene: SceneBase; cue: DemoData}) {
     <div className="scene-pad demo">
       <KickerTitle kicker={scene.kicker} title={scene.title} pills={scene.pills}/>
       <p className="lead demo-lead">{cue.lead}</p>
-      <ol className="demo-chapters stagger">
+      <ol className={`demo-chapters stagger${cue.chapters.length > 3 ? ' is-many' : ''}`}>
         {cue.chapters.map((c, i) => (
           <li key={c.no} className="demo-card">
             <div className="demo-illustration"><span className="kpi demo-no">{c.no}</span><DemoDrawing id={scene.id} index={i}/></div>
