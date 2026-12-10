@@ -514,8 +514,8 @@ function sendServiceMail(){if(S.kase)return;setPhase('Oktober 2026');const order
  addLog('CRM','MAIL','Automatische Antwort an Marco (IT): Fallnummer S-204 + Link zum vorausgefüllten Formular, sofort und ohne Freigabe',{acc:true});
  S.crmSeen.case=false;S.portal.composing=false;S.portal.mode='mail'}
 function caseAction(a,v){const k=S.kase;if(!k)return;
- if(a==='photo'&&k.requested&&!k.photo){const o=(v&&typeof v==='object')?v:{serial:v};k.photo=true;k.serial=o.serial||'A80-26-04417';if(o.order&&o.order!==k.order){k.orderChanged=true;k.order=o.order}adv(150);k.status='complete';k.completeAt=S.t;
-  k.log.unshift({at:stamp(),t:`Marco hat über den Formular-Link die Bestellung ${k.order} ${k.orderChanged?'korrigiert':'bestätigt'} und Foto des Schadens sowie Foto vom Typenschild ergänzt (Seriennr. ${k.serial}). Fall vollständig nach ${dur(k.completeAt-k.created)}.`});
+ if(a==='photo'&&k.requested&&!k.photo){const o=(v&&typeof v==='object')?v:{serial:v};k.photo=true;k.serial=o.serial||'A80-26-04417';if(o.order&&o.order!==k.order){k.orderChanged=true;k.order=o.order}if(o.corrected){k.aiCorrected=o.corrected;k.aiHits=LF_FIELDS.length-o.corrected.length}adv(150);k.status='complete';k.completeAt=S.t;
+  k.log.unshift({at:stamp(),t:`Marco hat über den Formular-Link die Bestellung ${k.order} ${k.orderChanged?'korrigiert':'bestätigt'} und Foto des Schadens sowie Foto vom Typenschild ergänzt (Seriennr. ${k.serial}). Fall vollständig nach ${dur(k.completeAt-k.created)}.${k.aiCorrected?` KI-Vorschläge (Pilot): ${k.aiHits} von ${LF_FIELDS.length} übernommen${k.aiCorrected.length?', korrigiert: '+k.aiCorrected.map(x=>({order:'Bestellung',prodotto:'Produkt',problema:'Problem',cliente:'Endkunde'})[x]).join(', '):''}; zählt für die Trefferquote.`:''}`});
   addLog('WEB','CRM',`Formular-Link S-204: Bestellung ${k.orderChanged?'korrigiert':'bestätigt'}, Foto Schaden und Typenschild direkt in die Felder des Falls → vollständig nach ${dur(k.completeAt-k.created)}`,{acc:true});
   k.owner='Sofia Keller';adv(1);k.log.unshift({at:stamp(),t:'Automatische Zuweisung nach Regel: Produktgruppe Kaminöfen, Region Süd → Service Chur, Sofia Keller.'});addLog('CRM','CRM','Fall S-204 nach Regel automatisch an Sofia Keller (Service Chur) zugewiesen',{acc:true});
   pushMail({from:'Caleira Servizio',kind:'status',subj:{it:'Caso S-204: dati completi',de:'Fall S-204: Angaben vollständig'},body:{it:'Buongiorno Marco,\n\ngrazie! Il caso S-204 è completo ed è assegnato a Sofia Keller, Servizio Chur. Vi teniamo informati a ogni passo.\n\nServizio Caleira (messaggio automatico)',de:'Guten Tag Marco\n\nDanke! Fall S-204 ist vollständig und Sofia Keller, Service Chur, zugewiesen. Wir informieren Sie bei jedem Schritt.\n\nCaleira Service (automatische Nachricht)'}});
@@ -850,18 +850,33 @@ function linkForm(){const k=S.kase;
  if(!k||!k.requested)return `<div class="portal" style="padding:40px"><div class="empty">Kein offener Link.</div></div>`;
  const head=`<div class="logo" style="margin-bottom:2px">CALEIRA</div><div class="small muted" style="margin-bottom:14px">Servizio · Segnalazione S-204 · senza login (link personale)</div>`;
  if(k.photo)return `<div class="portal" style="display:grid;place-items:center;padding:30px"><div class="card" style="width:560px">${head}<div class="note ok">Grazie, Marco! Ordine ${esc(k.order)} confermato e foto arrivate. Il caso S-204 è completo ed è assegnato al Servizio Chur. Vi teniamo informati.</div></div></div>`;
- const kv=[['Partner','Bianchi Ofenbau SA'],['Caso','S-204'],['Prodotto','Alpin 80'],['Problema','Vetro rotto'],['Cliente finale','Rusconi, Ascona']];
+ const kv=[['Partner','Bianchi Ofenbau SA'],['Caso','S-204']];
  const ords=partnerOrders('bianchi').filter(o=>o.erp&&!o.warranty);if(!ords.some(o=>o.erp===k.order))ords.unshift({erp:k.order,items:{'ALP-80':1}});
+ const lf=lfInit(k,ords);
+ const tag=f=>f==='prodotto'&&lf.prodFromOrder&&lfEdited(lf,'order')?`<span class="tag t-sim">dall’ordine ${esc(lf.v.order)}</span>`:lfEdited(lf,f)?`<span class="tag p-warn">modificato da Marco</span>`:`<span class="tag t-pilot">proposta KI${f==='order'?' · 86 %':''}</span>`;
+ const ok=lf.confirmed?' <span class="pill p-ok">✓</span>':'';
+ const txt=(f,lbl)=>`<label class="f">${lbl} *${ok} ${tag(f)}<input type="text" name="lf_${f}" data-lf="${f}" value="${esc(lf.v[f])}"></label>`;
  const slot=(on,a,lbl,img)=>`<div class="card" style="text-align:center;padding:10px"><div class="small" style="margin-bottom:6px"><b>${lbl} *</b></div>${on?img:`<button type="button" class="btn" data-a="${a}">Carica foto</button>`}</div>`;
  return `<div class="portal" style="display:grid;place-items:center;padding:30px"><div class="card" style="width:560px">${head}
  <div class="small" style="margin-bottom:6px;color:var(--ink2)">Già compilato</div><div class="kv" style="margin-bottom:12px">${kv.map(([a,b])=>`<span>${a}</span><b>${esc(b)} <span class="pill p-ok">✓</span></b>`).join('')}</div>
  <form data-form="photo"><input type="hidden" name="serial" value="A80-26-04417">
- <label class="f">Ordine * <span class="tag t-pilot">proposta KI · 86 %</span><select name="order">${ords.map(o=>`<option value="${esc(o.erp)}" ${o.erp===k.order?'selected':''}>${esc(o.erp)} · ${itemsText(o.items,'it')}${o.date?' · '+esc(o.date):''}</option>`).join('')}</select></label>
+ <div class="small" style="margin-bottom:6px;color:var(--ink2)">Proposta KI · da verificare</div>
+ <label class="f">Ordine *${ok} ${tag('order')}<select name="order" data-lf="order">${ords.map(o=>`<option value="${esc(o.erp)}" ${o.erp===lf.v.order?'selected':''}>${esc(o.erp)} · ${itemsText(o.items,'it')}${o.date?' · '+esc(o.date):''}</option>`).join('')}</select></label>
  <div class="small muted" style="margin:-4px 0 10px">Verificate l’ordine proposto. Se non è corretto, sceglietelo dalla lista.</div>
+ ${txt('prodotto','Prodotto')}${txt('problema','Problema')}${txt('cliente','Cliente finale')}
+ ${lf.confirmed?`<div class="note ok" style="margin-bottom:10px">Dati confermati da Marco.</div>`:`<button type="button" class="btn" style="width:100%;margin-bottom:10px" data-a="lfconfirm">Conferma</button>`}
  <div class="note warn" style="margin-bottom:10px"><b>Mancano ancora:</b> foto del danno, foto della targhetta (numero di serie)</div>
  <div class="grid2">${slot(S._photoAttached,'attach','Foto del danno',GLASS)}${slot(S._plateAttached,'attach2','Foto della targhetta',PLATE)}</div>
- <button class="btn pri" style="margin-top:10px;width:100%" ${S._photoAttached&&S._plateAttached?'':'disabled'}>Conferma e invia</button></form>
- <div class="small muted" style="margin-top:8px">Formular ohne Login (MVP): Der persönliche Link gehört zu Fall S-204. Pilot: Die KI schlägt die Bestellung vor, Marco bestätigt oder korrigiert. Ohne KI oder unter 80 % Sicherheit ist das Feld leer, und Marco wählt aus der Liste. Die Fotos landen direkt in den Feldern des Falls.</div></div></div>`}
+ <button class="btn pri" style="margin-top:10px;width:100%" ${S._photoAttached&&S._plateAttached&&lf.confirmed?'':'disabled'}>Conferma e invia</button></form>
+ <div class="small muted" style="margin-top:8px">Formular ohne Login (MVP): Der persönliche Link gehört zu Fall S-204. Partner und Fall kommen ohne KI aus Absenderadresse und System. Pilot: Die KI schlägt Bestellung, Produkt, Problem und Endkunde vor. Erst mit «Conferma» gelten die Werte als bestätigt. Korrigiert Marco einen Vorschlag, zählt das im Pilot für die Trefferquote. Ohne KI oder unter 80 % Sicherheit sind die Felder leer. Die Fotos landen direkt in den Feldern des Falls.</div></div></div>`}
+/* Formular-Link S-204: KI-Vorschläge (Pilot) bleiben Vorschläge, bis Marco bestätigt. */
+const LF_FIELDS=['order','prodotto','problema','cliente'];
+function lfProd(o){const ids=Object.keys((o&&o.items)||{});const id=ids.find(i=>PROD[i]&&PROD[i].kw)||ids[0];return id&&PROD[id]?PROD[id].name.it:''}
+function lfInit(k,ords){if(k.lf)return k.lf;const ai={order:k.order,prodotto:lfProd(ords.find(o=>o.erp===k.order))||'Alpin 80',problema:'Vetro rotto',cliente:'Rusconi, Ascona'};k.lf={ai,v:{...ai},confirmed:false,prodFromOrder:false,ords};return k.lf}
+function lfEdited(lf,f){return String(lf.v[f]||'').trim()!==String(lf.ai[f]||'').trim()}
+function lfSet(f,val){const k=S.kase,lf=k&&k.lf;if(!lf||!LF_FIELDS.includes(f))return;lf.v[f]=val;lf.confirmed=false;
+ if(f==='order'){lf.v.prodotto=lfProd(lf.ords.find(o=>o.erp===val))||lf.v.prodotto;lf.prodFromOrder=true}
+ if(f==='prodotto')lf.prodFromOrder=false}
 function mailClient(){const P=S.portal,list=S.inbox,cur=list.find(m=>m.id===P.openMail);
  const compose=P.composing?`<div class="mread"><div class="small muted">A: service@caleira.ch</div><div style="margin:6px 0 10px"><b>Oggetto:</b> Vetro rotto Alpin 80 – urgente</div><div class="mail">${esc(MARCO_MAIL.it)}</div><div class="small muted" style="margin-top:6px">DE: ${esc(MARCO_MAIL.de.replace(/\n+/g,' '))}</div><div class="row" style="margin-top:12px"><button class="btn pri" data-a="sendsvc">Invia</button><button class="btn" data-a="compose">Annulla</button></div></div>`:'';
  const read=cur?`<div class="mread"><div class="row"><b style="font-size:16px">${esc(cur.subj[P.showDe?'de':'it'])}</b><button class="btn sm" style="margin-left:auto" data-a="mde">${P.showDe?'Originale (IT)':'Übersetzung DE'}</button></div><div class="small muted" style="margin:4px 0 12px">Da: ${esc(cur.from)} · ${cur.at}</div>
@@ -925,6 +940,7 @@ function act(a,v,el){const P=S.portal;if(a!=='psel'&&a!=='ptog')S.pathSel={};
  case'presend':retry(v,'PORTAL');break;
  case'pnewcase':P.newCase=!P.newCase;P.caseErr='';break;
  case'attach':S._photoAttached=true;break;
+ case'lfconfirm':if(S.kase&&S.kase.lf)S.kase.lf.confirmed=true;break;
  case'attach2':S._plateAttached=true;break;
  case'mopen':{const m=S.inbox.find(x=>x.id===v);if(m){m.read=true;P.openMail=v;P.composing=false;if(m.kind==='heiz')S.mkt.opened=true}break}
  case'mde':P.showDe=!P.showDe;break;
@@ -939,7 +955,8 @@ function act(a,v,el){const P=S.portal;if(a!=='psel'&&a!=='ptog')S.pathSel={};
  if(!['chap','step','ff','guide','flow','view','reset'].includes(a))autoChapter();
  render()}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;if(el.tagName==='SELECT'||el.tagName==='INPUT')return;const a=el.dataset.a;if(el.matches(':disabled'))return;e.preventDefault();act(a,el.dataset.v,el)});
-document.addEventListener('change',e=>{const el=e.target;if(el.dataset.a==='ppartner'){S.portal.partner=el.value;S.portal.lang=pp().lang;S.portal.err='';render()}if(el.dataset.a==='pref'){S.portal.ref=el.value}});
+document.addEventListener('input',e=>{const el=e.target;if(!el.dataset.lf||el.tagName!=='INPUT')return;const f=el.dataset.lf,pos=el.selectionStart;lfSet(f,el.value);render();const nx=document.querySelector(`input[data-lf="${f}"]`);if(nx){nx.focus();try{nx.setSelectionRange(pos,pos)}catch(_){}}});
+document.addEventListener('change',e=>{const el=e.target;if(el.dataset.lf&&el.tagName==='SELECT'){lfSet(el.dataset.lf,el.value);render();return}if(el.dataset.a==='ppartner'){S.portal.partner=el.value;S.portal.lang=pp().lang;S.portal.err='';render()}if(el.dataset.a==='pref'){S.portal.ref=el.value}});
 function showFormError(f,msg){let note=f.querySelector('.submission-error');if(!note){note=document.createElement('div');note.className='note err submission-error';note.setAttribute('role','alert');note.style.margin='8px 0';f.prepend(note)}note.textContent=msg;note.scrollIntoView({block:'nearest'})}
 function formData(f){const fd=new FormData(f),d=Object.fromEntries(fd);d.interest=fd.getAll('interest');return d}
 function sendPartnerForm(f){if(!f)return;const d=formData(f);for(const k of ['company','person','email','city']){if(!String(d[k]||'').trim()){showFormError(f,TW[S.web.lang].required||'Bitte alle Pflichtfelder ausfüllen.');f.elements[k]?.focus();return}}if(!f.elements.email.validity.valid){showFormError(f,'Bitte eine gültige E-Mail-Adresse eingeben.');f.elements.email.focus();return}try{S.web.err='';submitLead(d,S.web.lang);if(S.web.sent==='review'){showFormError(f,S.web.err);return}autoChapter();render();document.getElementById('pform')?.scrollIntoView({block:'start'})}catch(err){console.error(err);showFormError(f,'Anfrage konnte nicht gespeichert werden. Bitte erneut versuchen.')}}
@@ -950,7 +967,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,k=f.d
  if(k==='cms'){const L=S.web.lang;S.web.hero[L]=S.web.hero[L]||{};S.web.hero[L][S.web.aud]={h1:fd.get('h1'),sub:fd.get('sub')};S.web.cms=false;addLog('WEB','WEB',`Inhalt geändert im CMS (${LANGNAME[L]}, ${S.web.aud==='home'?'Startseite':'Partnerseite'}) und veröffentlicht`)}
  if(k==='note'){if(!noteAdd(fd.get('title'),fd.get('body'),!!fd.get('pin'))){render();return}}
  if(k==='solve')caseAction('solve',fd.get('sol'));
- if(k==='photo'){caseAction('photo',{serial:fd.get('serial'),order:fd.get('order')});S._photoAttached=false;S._plateAttached=false}
+ if(k==='photo'){const lf=S.kase&&S.kase.lf;if(lf&&f.querySelector('[data-lf]')&&!lf.confirmed){toast('Bitte zuerst «Conferma» klicken.');render();return}caseAction('photo',{serial:fd.get('serial'),order:fd.get('order'),corrected:lf&&f.querySelector('[data-lf]')?LF_FIELDS.filter(x=>lfEdited(lf,x)&&!(x==='prodotto'&&lf.prodFromOrder)):null});S._photoAttached=false;S._plateAttached=false}
  if(k==='websvc'){webServiceCase(Object.fromEntries(fd))}
  if(k==='pcase'){const d=Object.fromEntries(fd);portalNewCase(d)}
  autoChapter();render()});
