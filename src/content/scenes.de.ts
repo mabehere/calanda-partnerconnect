@@ -267,7 +267,6 @@ export const s04 = scene({
       role: 'Ofenbauer, Locarno',
       facts: [
         'Inhaber Bianchi Ofenbau SA, spricht Italienisch',
-        'Verkauft heute auch andere Marken',
         'Will schnelle Antworten, klare Preise und einen Ansprechpartner, der Bescheid weiss',
       ],
     },
