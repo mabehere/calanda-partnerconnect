@@ -690,9 +690,12 @@ export const s16 = scene({
     drawer: {
       title: 'Technik im Pilot',
       items: [
-        'Agentforce for Service (Salesforce)',
-        'Case Classification: Dringlichkeit, alle Fälle',
-        'Prompt Builder: Bestellung, nur Mails',
+        'Basis: Service Cloud und Agentforce for Service (Salesforce)',
+        'Daten in Caleiras Salesforce, Hyperforce in der Schweiz',
+        'Dringlichkeit: eigenes Modell (Case Classification), nur aus Caleiras abgeschlossenen Fällen, mind. 400 aus den letzten 6 Monaten',
+        'Bestellung, Produkt, Problem, Endkunde: Sprachmodell (Prompt Builder) liest Marcos Mail, feste Vorlage, ohne Training',
+        'Sprachmodell speichert nichts und lernt nicht mit Caleiras Daten',
+        'Offen: Rechnet das Sprachmodell in der Schweiz oder der EU? Klären mit der Offerte vor dem Pilot',
         'Nutzung ca. {A:USD 28/Monat|#backup-7}, dazu höhere Edition (Offerte vor dem Pilot)',
       ],
       link: { label: 'Annahmen zum Servicefall (B7)', href: '#backup-7' },
