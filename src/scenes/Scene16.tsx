@@ -18,7 +18,22 @@ export default function Scene16({step}: SceneProps) {
         <div className="s16-example">
           <p className="caption muted">{b.example}</p>
           <Segmented<Mode> label="KI ein- oder ausblenden" options={[{id: 'off', label: b.toggle.off}, {id: 'on', label: b.toggle.on}]} value={mode} onChange={setMode}/>
-          <InfoCard key={mode} title={card.title} lines={card.lines} dense className={mode === 'on' ? 's16-ki' : ''}/>
+          <InfoCard key={mode} title={card.title} lines={card.lines} dense className={mode === 'on' ? 's16-ki' : ''}>
+            <div className="s16-form" aria-label="Servicefall-Formular">
+              {b.form.map(f => {
+                const val = mode === 'on' ? f.on : f.off;
+                return (
+                  <div key={f.label} className={`s16-field ${val ? 'is-filled' : 'is-empty'}`}>
+                    <span className="s16-field-label">{f.label}</span>
+                    <span className="s16-field-value">
+                      {val ?? <span className="s16-field-hint">{f.offHint ?? 'leer'}</span>}
+                      {val && mode === 'on' && f.conf && <span className="s16-conf">KI · {f.conf}</span>}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </InfoCard>
         </div>
         <Reveal show={step >= 2} className="s16-pilot">
           <p className="kicker kt-kicker"><Rich text={b.pilotLabel}/></p>

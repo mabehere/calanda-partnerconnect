@@ -500,6 +500,13 @@ a { color: inherit; }
 .s16-example { width: 428px; flex: none; display: flex; flex-direction: column; gap: var(--space-xs); align-items: flex-start; }
 .s16-example .info-card { align-self: stretch; flex: 1; gap: 2px; padding: 12px; }
 .s16-ki .card-title { color: var(--accent-text); }
+.s16-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 4px; }
+.s16-field { display: flex; flex-direction: column; padding: 1px 6px; border-radius: var(--radius-s); border: 1px dashed color-mix(in srgb, var(--ink-muted) 60%, transparent); transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease); }
+.s16-field.is-filled { background: #fff; border: 1px solid transparent; }
+.s16-field-label { font-size: 10px; line-height: 12px; color: var(--ink-muted); }
+.s16-field-value { display: flex; align-items: center; gap: 5px; font-size: 13px; line-height: 17px; white-space: nowrap; overflow: hidden; }
+.s16-field-hint { color: var(--ink-muted); font-style: italic; font-size: 12px; }
+.s16-conf { font-size: 10px; line-height: 13px; padding: 0 5px; border-radius: 999px; background: color-mix(in srgb, var(--accent-text) 12%, transparent); color: var(--accent-text); }
 .s16-pilot { flex: 1; display: flex; flex-direction: column; gap: var(--space-xs); }
 .s16-targets { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-s); flex: 1; }
 .s16-targets .kpi-tile { padding: 12px; }
