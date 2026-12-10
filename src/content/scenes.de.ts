@@ -7,7 +7,7 @@
  *
  * Regeln beim Bearbeiten:
  *   - ss statt ß, Tausendertrennzeichen ’ (CHF 145’000), «» als Anführungszeichen.
- *   - Links auf andere Szenen im Text: [Linktext](#scene-18) oder [Linktext](#backup-6).
+ *   - Links auf andere Szenen im Text: [Linktext](#scene-17) oder [Linktext](#backup-6).
  *   - Zahlen nur ändern, wenn das Team sie freigegeben hat (siehe REVIEW.md).
  */
 
@@ -23,10 +23,10 @@ export const TOTAL_SECONDS = 30 * 60;
 export const SPEAKER_BLOCKS: { speaker: string; from: number; to: number; seconds: number }[] = [
   { speaker: 'Sila', from: 1, to: 4, seconds: 270 },
   { speaker: 'Maik', from: 5, to: 7, seconds: 270 },
-  { speaker: 'Anya', from: 8, to: 12, seconds: 360 },
-  { speaker: 'Vivienne', from: 13, to: 16, seconds: 360 },
-  { speaker: 'Altina', from: 17, to: 19, seconds: 270 },
-  { speaker: 'Josh', from: 20, to: 22, seconds: 270 },
+  { speaker: 'Anya', from: 8, to: 11, seconds: 360 },
+  { speaker: 'Vivienne', from: 12, to: 15, seconds: 360 },
+  { speaker: 'Altina', from: 16, to: 18, seconds: 270 },
+  { speaker: 'Josh', from: 19, to: 21, seconds: 270 },
 ];
 
 /**
@@ -166,7 +166,7 @@ export const s02 = scene({
   steps: ['Caleira AG heute', '4 AT', '96 h', '35 %', 'Zielkonflikt'],
   notes: {
     kernaussage: '16 von 20 qualifizierten Anfragen werden nie Partner.',
-    script: 'Drei Zahlen aus dem Case, die später unsere drei Journeys werden. Zwei davon löst das MVP ([Szene 18](#scene-18)), die 96 h löst Stufe 3 mit dem Partnerportal ([Szene 19](#scene-19)). Zielkonflikt und offene Annahme ehrlich benennen (V1).',
+    script: 'Drei Zahlen aus dem Case, die später unsere drei Journeys werden. Zwei davon löst das MVP ([Szene 17](#scene-17)), die 96 h löst Stufe 3 mit dem Partnerportal ([Szene 18](#scene-18)). Zielkonflikt und offene Annahme ehrlich benennen (V1).',
   },
   sourceLines: [],
   body: {
@@ -203,7 +203,7 @@ export const s03 = scene({
       'Salesforce führt die Beziehung zu den Partnern. Das bestehende ERP bleibt führend für Produkte, Preise, Partnerstamm und Aufträge. Es gibt keinen Direktverkauf an Endkunden.',
       'MVP bedeutet erste Ausbaustufe. Darin enthalten sind Partnerbetreuung, Lead-Prozess und Servicefälle sowie eine lesende Verbindung zum ERP. Neue Partner und Ersatzteilaufträge werden im MVP manuell im ERP angelegt. Salesforce Pro Suite bildet den CRM-Kern.',
       'Website und Marketing folgen in Stufe 2. Das Bestellportal mit schreibender ERP-Anbindung folgt in Stufe 3. KI setzen wir erst nach erfolgreichem Pilot ein.',
-      'Technische Details wie Transaktions-ID, automatische Wiederholungen und Fehlerliste folgen später in [Szene 17 · Systeme und Daten](#scene-17).',
+      'Technische Details wie Transaktions-ID, automatische Wiederholungen und Fehlerliste folgen später in [Szene 16 · Systeme und Daten](#scene-16).',
       'Wie die Zusammenarbeit im vollständigen Zielbild aussieht, zeigen wir jetzt an Marco.',
     ].join('\n\n'),
   },
@@ -274,8 +274,8 @@ export const s04 = scene({
     moments: [
       { no: 1, month: 'März', title: 'Partner werden', pills: [{ stage: 'MVP', reqs: [] }, { stage: 'Stufe 2', reqs: [] }], href: '#scene-5' },
       { no: 2, month: 'August', title: 'Heizsaison-Mail', pills: [{ stage: 'Stufe 2', reqs: [] }], href: '#scene-8' },
-      { no: 3, month: 'August', title: 'Bestellung im Portal', pills: [{ stage: 'Stufe 3', reqs: [] }], href: '#scene-10' },
-      { no: 4, month: 'Oktober', title: 'Servicefall mit KI', pills: [{ stage: 'MVP', reqs: [] }, { stage: 'KI-Pilot', reqs: [] }], href: '#scene-13' },
+      { no: 3, month: 'August', title: 'Bestellung im Portal', pills: [{ stage: 'Stufe 3', reqs: [] }], href: '#scene-9' },
+      { no: 4, month: 'Oktober', title: 'Servicefall mit KI', pills: [{ stage: 'MVP', reqs: [] }, { stage: 'KI-Pilot', reqs: [] }], href: '#scene-12' },
     ] as { no: number; month: string; title: string; pills: StagePillGroup[]; href: string }[],
     team: 'Partnerbetreuung: Giulia Rossi, Stellvertretung Luca Ferrari · Service: Sofia Keller, Eskalation an David Meier',
     drawer: {
@@ -319,7 +319,7 @@ export const s05 = scene({
     },
     targetsLabel: 'Unser Ziel',
     targets: [
-      /** key = dunkle Ziel-Kachel mit Balken, wie das Ziel in Szene 10 und 13. */
+      /** key = dunkle Ziel-Kachel mit Balken, wie das Ziel in Szene 9 und 12. */
       { value: '4 AT → {A:1 AT|#backup-5}', label: 'Persönliche Antwortzeit (Median) verkürzen.', key: true },
       { value: '20 % → 30 %', label: 'Partner-Conversion innert 90 Tagen (4 → 6 von 20)' },
     ] as Kpi[],
@@ -428,33 +428,8 @@ export const s08 = scene({
   },
 });
 
-export const s09 = scene({
-  id: 'scene-9', label: '09', chapter: 'c3', theme: 'dark', sourceSlides: [10],
-  kicker: 'Live-Demo · Marketing',
-  title: 'So erreicht die Heizsaison-Mail Marco', titleStatus: 'proposal',
-  pills: [{ stage: 'Stufe 2', reqs: ['R3'] }],
-  timing: { seconds: 120, estimated: true }, speaker: 'Anya',
-  steps: ['Demo Kapitel 2'],
-  notes: {
-    kernaussage: 'So erreicht die Heizsaison-Mail Marco.', kernaussageDerived: true,
-    script: 'Demo Kapitel 2: Segment zeigen, auslösen, Mail in Marcos Postfach öffnen. Optional Abmeldung zeigen.',
-  },
-  sourceLines: [],
-  body: {
-    chapterNo: 2,
-    meta: 'Caleira PartnerConnect / R3',
-    lead: 'Vom Segment bis zur Mail in Marcos Postfach.',
-    chapters: [
-      { no: '01', title: 'Segment', text: 'Aktive Partner mit Opt-in' },
-      { no: '02', title: 'Auslöser', text: 'Mail am 6. August' },
-      { no: '03', title: 'Marcos Postfach', text: 'Mail öffnen, optional Abmeldung' },
-    ],
-    disclaimer: 'Klickbarer Prototyp · simulierte Daten · Marketing-Journey Stufe 2',
-  } as DemoCue,
-});
-
 export const s10 = scene({
-  id: 'scene-10', label: '10', chapter: 'c3', theme: 'light', sourceSlides: [11],
+  id: 'scene-9', label: '09', chapter: 'c3', theme: 'light', sourceSlides: [11],
   kicker: 'Journey 2 · Bestellung',
   title: 'Bestellungen kosten heute 96 Stunden Handarbeit', titleStatus: 'proposal',
   pills: [{ stage: 'Stufe 3', reqs: ['R4'], label: 'Stufe 3 · Zielbild, nicht im MVP' }],
@@ -484,7 +459,7 @@ export const s10 = scene({
 });
 
 export const s11 = scene({
-  id: 'scene-11', label: '11', chapter: 'c3', theme: 'light', sourceSlides: [12],
+  id: 'scene-10', label: '10', chapter: 'c3', theme: 'light', sourceSlides: [12],
   kicker: 'Journey 2 · Bestellung',
   title: 'Jede Bestellung kommt genau einmal im ERP an', titleStatus: 'proposal',
   pills: [{ stage: 'Stufe 3', reqs: ['R4'], label: 'Stufe 3 · Zielbild' }],
@@ -527,32 +502,35 @@ export const s11 = scene({
 });
 
 export const s12 = scene({
-  id: 'scene-12', label: '12', chapter: 'c3', theme: 'dark', sourceSlides: [13],
-  kicker: 'Live-Demo · Journey 2',
-  title: 'Marco bestellt selbst im Partnerportal', titleStatus: 'proposal',
-  pills: [{ stage: 'Stufe 3', reqs: ['R4'], label: 'Stufe 3 · Zielbild' }],
-  timing: { seconds: 90, estimated: true }, speaker: 'Anya',
-  steps: ['Demo Kapitel 3'],
+  id: 'scene-11', label: '11', chapter: 'c3', theme: 'dark', sourceSlides: [10, 13],
+  kicker: 'Live-Demo · Marketing und Journey 2',
+  title: 'Von der Heizsaison-Mail zur Bestellung im Portal', titleStatus: 'proposal',
+  pills: [{ stage: 'Stufe 2', reqs: ['R3'] }, { stage: 'Stufe 3', reqs: ['R4'], label: 'Stufe 3 · Zielbild' }],
+  timing: { seconds: 210, estimated: true }, speaker: 'Anya',
+  steps: ['Demo Kapitel 2 und 3'],
   notes: {
-    kernaussage: 'Marco bestellt selbst im Partnerportal.', kernaussageDerived: true,
-    script: '',
+    kernaussage: 'Die Heizsaison-Mail erreicht Marco, und er bestellt selbst im Partnerportal.', kernaussageDerived: true,
+    script: 'Demo Kapitel 2: Segment zeigen, auslösen, Mail in Marcos Postfach öffnen. Optional Abmeldung zeigen.\n\nDemo Kapitel 3: Katalog und Warenkorb, ERP-Ausfall mit Warteschlange und Retry, Status bis zur Lieferung.',
   },
   sourceLines: [],
   body: {
-    chapterNo: 3,
-    meta: 'Caleira PartnerConnect / R4',
-    lead: 'Vom Katalog bis zum Status, auch wenn das ERP ausfällt.',
+    chapterNo: 2,
+    meta: 'Caleira PartnerConnect / R3 · R4',
+    lead: 'Von der Mail in Marcos Postfach bis zum Bestellstatus, auch wenn das ERP ausfällt.',
     chapters: [
-      { no: '01', title: 'Katalog', text: 'Katalog und Warenkorb' },
-      { no: '02', title: 'ERP-Ausfall', text: 'Warteschlange und Retry' },
-      { no: '03', title: 'Status', text: 'Bestätigung bis zur Lieferung' },
+      { no: '01', title: 'Segment', text: 'Aktive Partner mit Opt-in' },
+      { no: '02', title: 'Auslöser', text: 'Mail am 6. August' },
+      { no: '03', title: 'Marcos Postfach', text: 'Mail öffnen, optional Abmeldung' },
+      { no: '04', title: 'Katalog', text: 'Katalog und Warenkorb' },
+      { no: '05', title: 'ERP-Ausfall', text: 'Warteschlange und Retry' },
+      { no: '06', title: 'Status', text: 'Bestätigung bis zur Lieferung' },
     ],
-    disclaimer: 'Klickbarer Prototyp · simulierte Daten · Partnerportal Stufe 3',
+    disclaimer: 'Klickbarer Prototyp · simulierte Daten · Marketing-Journey Stufe 2 · Partnerportal Stufe 3',
   } as DemoCue,
 });
 
 export const s13 = scene({
-  id: 'scene-13', label: '13', chapter: 'c4', theme: 'light', sourceSlides: [14],
+  id: 'scene-12', label: '12', chapter: 'c4', theme: 'light', sourceSlides: [14],
   kicker: 'Journey 3 · Servicefall',
   title: '35 Prozent der Servicefälle kommen unvollständig an', titleStatus: 'proposal',
   pills: [{ stage: 'MVP', reqs: ['R5'] }, { stage: 'KI-Pilot', reqs: ['R8'] }],
@@ -582,7 +560,7 @@ export const s13 = scene({
 });
 
 export const s14 = scene({
-  id: 'scene-14', label: '14', chapter: 'c4', theme: 'light', sourceSlides: [15],
+  id: 'scene-13', label: '13', chapter: 'c4', theme: 'light', sourceSlides: [15],
   kicker: 'Journey 3 · Servicefall',
   title: 'Ein Schaden, kein verlorener Faden', titleStatus: 'deck',
   pills: [{ stage: 'MVP', reqs: ['R5'] }, { stage: 'KI-Pilot', reqs: ['R8'] }],
@@ -625,7 +603,7 @@ export const s14 = scene({
 });
 
 export const s15 = scene({
-  id: 'scene-15', label: '15', chapter: 'c4', theme: 'dark', sourceSlides: [16],
+  id: 'scene-14', label: '14', chapter: 'c4', theme: 'dark', sourceSlides: [16],
   kicker: 'Live-Demo · Journey 3',
   title: 'Ein Servicefall, von der Mail bis zum Lieferdatum', titleStatus: 'proposal',
   pills: [{ stage: 'MVP', reqs: ['R5'] }, { stage: 'KI-Pilot', reqs: ['R8'] }],
@@ -650,7 +628,7 @@ export const s15 = scene({
 });
 
 export const s16 = scene({
-  id: 'scene-16', label: '16', chapter: 'c4', theme: 'light', sourceSlides: [17],
+  id: 'scene-15', label: '15', chapter: 'c4', theme: 'light', sourceSlides: [17],
   kicker: 'KI-Entscheid',
   title: 'KI nur, wenn der Pilot überzeugt', titleStatus: 'deck',
   pills: [{ stage: 'KI-Pilot', reqs: ['R8'], label: 'KI-Pilot nach MVP' }],
@@ -705,7 +683,7 @@ export const s16 = scene({
 });
 
 export const s17 = scene({
-  id: 'scene-17', label: '17', chapter: 'c5', theme: 'light', sourceSlides: [18],
+  id: 'scene-16', label: '16', chapter: 'c5', theme: 'light', sourceSlides: [18],
   kicker: 'Systeme und Daten',
   title: 'Ein klarer Kern, saubere Verbindungen', titleStatus: 'deck',
   pills: [{ stage: 'MVP', reqs: ['R7'] }],
@@ -740,7 +718,7 @@ export const s17 = scene({
 });
 
 export const s18 = scene({
-  id: 'scene-18', label: '18', chapter: 'c5', theme: 'light', sourceSlides: [19],
+  id: 'scene-17', label: '17', chapter: 'c5', theme: 'light', sourceSlides: [19],
   kicker: 'Business Value',
   title: 'Vier Tage werden einer, 35 Prozent werden 17', titleStatus: 'deck',
   pills: [{ stage: 'MVP', reqs: [] }],
@@ -748,7 +726,7 @@ export const s18 = scene({
   steps: ['Drei Kennzahlen', 'Nutzenrechnung'],
   notes: {
     kernaussage: 'Die Szene zeigt nur den Nutzen des MVP.',
-    script: 'Es löst Problem 1 (Antwortzeit, neue Partner) und Problem 3 (unvollständige Servicefälle) aus [Szene 2](#scene-2). Die 96 Stunden kommen erst mit dem Portal in Stufe 3 ([Szene 19](#scene-19)). Frei werdende Zeit ist Kapazität, noch keine Einsparung. Ehrlich: Die Effizienz allein zahlt das MVP nicht. Das Argument ist Wachstum (mehr Partner) – dafür fehlt noch der Umsatz je Partner. Zielwerte sind Annahmen und werden im Monat 1 festgelegt.',
+    script: 'Es löst Problem 1 (Antwortzeit, neue Partner) und Problem 3 (unvollständige Servicefälle) aus [Szene 2](#scene-2). Die 96 Stunden kommen erst mit dem Portal in Stufe 3 ([Szene 18](#scene-18)). Frei werdende Zeit ist Kapazität, noch keine Einsparung. Ehrlich: Die Effizienz allein zahlt das MVP nicht. Das Argument ist Wachstum (mehr Partner) – dafür fehlt noch der Umsatz je Partner. Zielwerte sind Annahmen und werden im Monat 1 festgelegt.',
   },
   sourceLines: [],
   body: {
@@ -768,7 +746,7 @@ export const s18 = scene({
 });
 
 export const s19 = scene({
-  id: 'scene-19', label: '19', chapter: 'c5', theme: 'light', sourceSlides: [20, 21],
+  id: 'scene-18', label: '18', chapter: 'c5', theme: 'light', sourceSlides: [20, 21],
   kicker: 'MVP und Roadmap',
   title: 'Sechs Monate, sechs Freigaben', titleStatus: 'deck',
   pills: [{ stage: 'MVP', reqs: ['R1', 'R2', 'R5', 'R7'], label: 'MVP · Jan.–Juni 2027' }],
@@ -792,7 +770,7 @@ export const s19 = scene({
         criterion: 'Soll-Prozesse Lead und Service, KPI-Zielwerte und Schwellen (Dubletten, Pilot) unterschrieben, ERP-Testzugang vorhanden', role: 'Sponsor' },
       { no: 2, label: 'Monat 2 · Februar', text: 'ERP-Schnittstelle getestet',
         gate: '150 Partner mit Aufträgen gelesen, 0 Abweichungen in 30 Stichproben',
-        criterion: 'Alle 150 Partner mit Aufträgen und Öfen aus dem ERP gelesen, 30 Stichproben ohne Abweichung zum ERP, Ausfalltest (Retry, Fehlerliste) bestanden. Besteht M2 nicht: Export als Übergangslösung ([Risiko 1](#scene-21)).', role: 'IT / Data Owner' },
+        criterion: 'Alle 150 Partner mit Aufträgen und Öfen aus dem ERP gelesen, 30 Stichproben ohne Abweichung zum ERP, Ausfalltest (Retry, Fehlerliste) bestanden. Besteht M2 nicht: Export als Übergangslösung ([Risiko 1](#scene-20)).', role: 'IT / Data Owner' },
       { no: 3, label: 'Monat 3 · März', text: 'Partnerübersicht und Lead-Prozess',
         gate: '10 Testanfragen aus allen Kanälen zugewiesen, Vertretung greift',
         criterion: '10 Testanfragen aus Website, Messe, Aussendienst und Kampagne mit Dublettenprüfung, Zuweisung und Frist; bei Abwesenheit übernimmt die Stellvertretung', role: 'Process Owner Vertrieb' },
@@ -831,7 +809,7 @@ export const s19 = scene({
 });
 
 export const s20 = scene({
-  id: 'scene-20', label: '20', chapter: 'c5', theme: 'light', sourceSlides: [22],
+  id: 'scene-19', label: '19', chapter: 'c5', theme: 'light', sourceSlides: [22],
   kicker: 'Kosten und Zusammenarbeit',
   title: 'Im Budget: CHF 145’000 einmalig, CHF 2’900 pro Monat', titleStatus: 'deck',
   pills: [{ stage: 'MVP', reqs: [] }],
@@ -858,7 +836,7 @@ export const s20 = scene({
       ],
       total: ['Total exkl. MWST', '{A:96|#backup-4}', '145’000'],
     } as Table,
-    oneOffNote: 'Tagessatz {A:CHF 1’400|#backup-4} (Annahme). Die Reserve deckt vor allem den Export-Ausweg, falls die ERP-Schnittstelle nicht rechtzeitig steht ([Risiko 1](#scene-21)).',
+    oneOffNote: 'Tagessatz {A:CHF 1’400|#backup-4} (Annahme). Die Reserve deckt vor allem den Export-Ausweg, falls die ERP-Schnittstelle nicht rechtzeitig steht ([Risiko 1](#scene-20)).',
     monthly: {
       head: ['Laufend pro Monat', 'CHF'],
       rows: [
@@ -889,7 +867,7 @@ export const s20 = scene({
 });
 
 export const s21 = scene({
-  id: 'scene-21', label: '21', chapter: 'c5', theme: 'light', sourceSlides: [23],
+  id: 'scene-20', label: '20', chapter: 'c5', theme: 'light', sourceSlides: [23],
   kicker: 'Risiken',
   title: 'Früh erkennen, klar zuständig', titleStatus: 'deck',
   pills: [],
@@ -917,7 +895,7 @@ export const s21 = scene({
 });
 
 export const s22 = scene({
-  id: 'scene-22', label: '22', chapter: 'c5', theme: 'dark', sourceSlides: [24],
+  id: 'scene-21', label: '21', chapter: 'c5', theme: 'dark', sourceSlides: [24],
   kicker: 'Unsere Empfehlung',
   title: 'Eine verlässliche Beziehung', titleStatus: 'deck',
   pills: [{ stage: 'MVP', reqs: [] }],
@@ -956,13 +934,13 @@ export const b1 = scene({
     /** Spalte «Szenen» ersetzt die veraltete Spalte «Folie» aus dem Deck (siehe REVIEW.md). */
     rows: [
       { id: 'R1', name: 'Partnerübersicht', stage: 'MVP', scenes: ['#scene-4', '#scene-5', '#scene-6', '#scene-7'], demo: 'Kapitel 1: Partnerübersicht Bianchi Ofenbau' },
-      { id: 'R2', name: 'Lead und Verkaufschance', stage: 'MVP', scenes: ['#scene-4', '#scene-5', '#scene-6', '#scene-7', '#scene-18'], demo: 'Kapitel 1: Lead, Kriterien, Zuweisung, Vertretung, Umwandlung' },
-      { id: 'R3', name: 'Marketing Journey', stage: 'Stufe 2', scenes: ['#scene-8', '#scene-9'], demo: 'Kapitel 2: Segment, Auslösen, Mail, Abmeldung' },
-      { id: 'R4', name: 'B2B-Bestellung', stage: 'Stufe 3', scenes: ['#scene-10', '#scene-11', '#scene-12', '#backup-6'], demo: 'Kapitel 3: Katalog, Warenkorb, ERP-Ausfall, Retry, Status' },
-      { id: 'R5', name: 'Serviceprozess', stage: 'MVP', scenes: ['#scene-13', '#scene-14', '#scene-15', '#backup-7'], demo: 'Kapitel 4: Fall, Rückfrage, Zuweisung, Eskalation, Abschluss' },
+      { id: 'R2', name: 'Lead und Verkaufschance', stage: 'MVP', scenes: ['#scene-4', '#scene-5', '#scene-6', '#scene-7', '#scene-17'], demo: 'Kapitel 1: Lead, Kriterien, Zuweisung, Vertretung, Umwandlung' },
+      { id: 'R3', name: 'Marketing Journey', stage: 'Stufe 2', scenes: ['#scene-8', '#scene-11'], demo: 'Kapitel 2: Segment, Auslösen, Mail, Abmeldung' },
+      { id: 'R4', name: 'B2B-Bestellung', stage: 'Stufe 3', scenes: ['#scene-9', '#scene-10', '#scene-11', '#backup-6'], demo: 'Kapitel 3: Katalog, Warenkorb, ERP-Ausfall, Retry, Status' },
+      { id: 'R5', name: 'Serviceprozess', stage: 'MVP', scenes: ['#scene-12', '#scene-13', '#scene-14', '#backup-7'], demo: 'Kapitel 4: Fall, Rückfrage, Zuweisung, Eskalation, Abschluss' },
       { id: 'R6', name: 'Website und Inhalte', stage: 'Stufe 2', scenes: ['#scene-3', '#scene-4', '#scene-5', '#scene-6'], demo: 'Kapitel 1, Tab Website: Partner- und Endkundenseite, Händlersuche, CMS' },
-      { id: 'R7', name: 'Systeme und Daten', stage: 'MVP', scenes: ['#scene-3', '#scene-17'], demo: 'Datenfluss-Band, Tab ERP & Integration' },
-      { id: 'R8', name: 'KI-Entscheid', stage: 'KI-Pilot', scenes: ['#scene-13', '#scene-16', '#backup-7'], demo: 'Kapitel 4: KI-Vorschlag im Fall und im Formular-Link · Vergleich in [Szene 16](#scene-16)' },
+      { id: 'R7', name: 'Systeme und Daten', stage: 'MVP', scenes: ['#scene-3', '#scene-16'], demo: 'Datenfluss-Band, Tab ERP & Integration' },
+      { id: 'R8', name: 'KI-Entscheid', stage: 'KI-Pilot', scenes: ['#scene-12', '#scene-15', '#backup-7'], demo: 'Kapitel 4: KI-Vorschlag im Fall und im Formular-Link · Vergleich in [Szene 15](#scene-15)' },
     ] as { id: Req; name: string; stage: Stage; scenes: string[]; demo: string }[],
     dependencies: 'Abhängigkeiten: R7 vor R1 und R5 (ERP-Referenzen) · R1 vor R3 (Kontakte, Einwilligungen) · R7 schreibend erst für R4 · R5 liefert Falldaten für R8',
   },
@@ -996,7 +974,7 @@ export const b2 = scene({
           { id: 'R8', name: 'KI-Entscheid', when: 'Pilot nach dem MVP', lines: ['Im MVP ohne KI. Pilot mit 100 echten Fällen: KI schlägt Bestellung und Dringlichkeit vor, Marco bestätigt. Über Garantie entscheidet immer der Service.', 'Einsatz nur bei allen drei Zielen: ≥ 90 % Bestellung richtig, 0 dringende Fälle übersehen, −20 % Zeit bis Fall vollständig', 'Voraussetzung: 400 abgeschlossene Fälle aus R5, Enterprise-Edition'] },
         ] },
     ] as { stage: Stage; reqs: Req[]; when: string; text: string; items: { id: Req; name: string; when?: string; lines: string[] }[] }[],
-    dependencies: 'Abhängigkeiten: R7 vor R1 und R5 (ERP-Daten) · R1 vor R3 (Sprache, Opt-in) · R7 schreibend erst für R4 · R5 liefert Falldaten für R8. Details: [MVP und Roadmap](#scene-19) und [Kosten von Stufe 2 und 3](#backup-8).',
+    dependencies: 'Abhängigkeiten: R7 vor R1 und R5 (ERP-Daten) · R1 vor R3 (Sprache, Opt-in) · R7 schreibend erst für R4 · R5 liefert Falldaten für R8. Details: [MVP und Roadmap](#scene-18) und [Kosten von Stufe 2 und 3](#backup-8).',
   },
 });
 
@@ -1103,7 +1081,7 @@ export const b5 = scene({
         'Vereinfacht: volles Jahr, einmalige Kosten nicht eingerechnet',
       ] },
     ] as Card[],
-    sources: 'FHGR Pitch-Case 2026 (Basiswerte) · Laufende Kosten: [Kosten und Zusammenarbeit](#scene-20) · Externe Referenz zum Tempo: Oldroyd, McElheran, Elkington (2011), The Short Life of Online Sales Leads, Harvard Business Review',
+    sources: 'FHGR Pitch-Case 2026 (Basiswerte) · Laufende Kosten: [Kosten und Zusammenarbeit](#scene-19) · Externe Referenz zum Tempo: Oldroyd, McElheran, Elkington (2011), The Short Life of Online Sales Leads, Harvard Business Review',
   },
 });
 
@@ -1216,7 +1194,7 @@ export const b8 = scene({
         total: ['Total', '600'],
       } as Table,
       notes: [
-        'Tagessatz: CHF 1’400 wie im MVP ([Szene 20](#scene-20))',
+        'Tagessatz: CHF 1’400 wie im MVP ([Szene 19](#scene-19))',
         'Übersetzung: rund 12’000 Wörter × 2 Sprachen × CHF 0.30, Offerte ausstehend',
         'Mails: Die Pro Suite enthält 2’000 Mails pro Monat. Die Journey bleibt auch im Maximum unter 1’000, darum keine Marketing-Lizenz (Marketing Cloud Growth: USD 1’500/Monat)',
       ],
@@ -1260,7 +1238,7 @@ export const b9 = scene({
   ...backupBase, id: 'backup-9', label: 'B9', sourceSlides: [], titleStatus: 'proposal',
   kicker: 'Anhang C', title: 'So haben wir gearbeitet',
   steps: ['Ablauf'],
-  notes: { kernaussage: 'KI hat beschleunigt, das Team hat entschieden und geprüft.', kernaussageDerived: true, script: 'Nur auf Nachfrage zeigen. Brücke zu Szene 16: dieselbe Regel wie im KI-Pilot.' },
+  notes: { kernaussage: 'KI hat beschleunigt, das Team hat entschieden und geprüft.', kernaussageDerived: true, script: 'Nur auf Nachfrage zeigen. Brücke zu Szene 15: dieselbe Regel wie im KI-Pilot.' },
   body: {
     steps: [
       { text: 'Case und Raster analysiert', actor: 'Team' },
@@ -1274,20 +1252,20 @@ export const b9 = scene({
       { title: 'Was das Team verantwortet', lines: ['Alle Zahlen und Empfehlungen', 'KI ändert keine Zahlen, Unklares geht ans Team', 'Freigabe jeder Szene'] },
       { title: 'Automatisch geprüft', lines: ['Kontrast mind. 4,5\u00a0:\u00a01, Schrift mind. 11\u00a0px', 'Kein Text läuft über, läuft offline', 'Rechner ergibt die Werte im Deck'] },
     ] as Card[],
-    principle: { kicker: 'Grundsatz', text: 'Wie im [KI-Pilot](#scene-16): Die KI schlägt vor, Menschen entscheiden.' } as Statement,
+    principle: { kicker: 'Grundsatz', text: 'Wie im [KI-Pilot](#scene-15): Die KI schlägt vor, Menschen entscheiden.' } as Statement,
   },
 });
 
 // ─── Listen für Navigation, Übersicht und Presenter ─────────────────────────
 
 export const MAIN_SCENES: SceneBase[] = [
-  s01, s02, s03, s04, s05, s06, s07, s08, s09, s10, s11,
+  s01, s02, s03, s04, s05, s06, s07, s08, s10, s11,
   s12, s13, s14, s15, s16, s17, s18, s19, s20, s21, s22,
 ];
 
 export const BACKUP_SCENES: SceneBase[] = [b1, b2, b3, b4, b5, b6, b7, b8, b9];
 
-// ─── Rechner (Szene 18) ─────────────────────────────────────────────────────
+// ─── Rechner (Szene 17) ─────────────────────────────────────────────────────
 // Formeln aus dem Anhang (B5, B7). Bei Standardwerten muss der Rechner exakt das Deck ergeben:
 // 17 % · 34 Fälle · CHF 1’230 · CHF 1’450 je Partner und Jahr.
 
