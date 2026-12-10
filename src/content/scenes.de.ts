@@ -101,6 +101,7 @@ export interface SceneBase<B = unknown> {
 export interface Kpi { value: string; label: string; detail?: string; key?: boolean }
 export interface Step { text: string; actor: string; pill?: Stage; kpi?: boolean; mail?: boolean }
 export interface Card { title: string; lines: string[] }
+export interface FormField { label: string; off: string | null; on: string | null; offHint?: string; conf?: string }
 export interface Drawer { title: string; items: string[]; link?: { label: string; href: string } }
 export interface ExceptionBox { title?: string; lines: string[] }
 export interface Statement { kicker: string; text: string }
@@ -663,8 +664,17 @@ export const s16 = scene({
   body: {
     example: 'Beispiel: Marco mailt «Alpin 80 bei Rusconi: Scheibe gesprungen, sie können nicht mehr heizen.»',
     toggle: { off: 'Ohne KI (MVP)', on: 'Mit KI (Pilot)' },
-    withoutKi: { title: 'Ohne KI (MVP)', lines: ['Marco sucht die Bestellung selbst aus der Liste.', 'Ob es dringend ist, merkt erst der Service.'] } as Card,
-    withKi: { title: 'Mit KI (Pilot)', lines: ['Bestellung und Dringlichkeit sind schon eingetragen.', 'Marco prüft nur noch und bestätigt.'] } as Card,
+    withoutKi: { title: 'Ohne KI (MVP): Marco füllt selbst aus', lines: [] } as Card,
+    withKi: { title: 'Mit KI (Pilot): KI füllt vor, Marco bestätigt', lines: [] } as Card,
+    /** Servicefall-Formular: was ohne KI (MVP) und mit KI (Pilot) schon ausgefüllt ist. off/on = null heisst leer. */
+    form: [
+      { label: 'Partner', off: 'Bianchi Ofenbau SA', on: 'Bianchi Ofenbau SA' },
+      { label: 'Bestellung', off: null, offHint: 'aus Liste wählen ▾', on: 'CH-1031', conf: '86 %' },
+      { label: 'Produkt', off: null, on: 'Alpin 80', conf: '97 %' },
+      { label: 'Problem', off: null, on: 'Glasbruch', conf: '95 %' },
+      { label: 'Endkunde', off: null, on: 'Rusconi', conf: '90 %' },
+      { label: 'Dringlichkeit', off: null, offHint: 'merkt erst der Service', on: 'hoch', conf: '88 %' },
+    ] as FormField[],
     pilotLabel: 'Pilot mit {A:100|#backup-7} echten Fällen',
     pilotTargets: [
       { value: '≥ 90 %', label: 'Bestellung richtig' },
