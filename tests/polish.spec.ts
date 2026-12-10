@@ -66,7 +66,7 @@ test('Alle Schubladen, Freigaben, Risiken, Systemzeilen und Umschalter', async (
       await expect(control).toHaveClass(/is-on/);
     }
   }
-  await open(page, 'scene-21');
+  await open(page, 'scene-20');
   for (const risk of await page.locator('.s21-card').all()) {
     await risk.click();
     await expect(risk).toHaveAttribute('aria-expanded','true');
@@ -84,15 +84,15 @@ test('Journey-Sprünge, Kapitel, Quellen und separate CRM-Demos', async ({page})
     await expect(rail).toHaveAttribute('aria-current','true');
   }
   await page.getByText('Kapitelübersicht',{exact:true}).click();
-  await expect(page.locator('.overview-card')).toHaveCount(22);
+  await expect(page.locator('.overview-card')).toHaveCount(21);
   await page.locator('.overview-card').last().click();
-  await expect(page).toHaveURL('/#scene-22');
+  await expect(page).toHaveURL('/#scene-21');
   await page.getByText('Quellen & Backup',{exact:true}).click();
   await expect(page.locator('.backup-list button')).toHaveCount(9);
   const pdf = await page.locator('a[download]').getAttribute('href');
   expect((await page.request.get(pdf!)).ok()).toBe(true);
   await page.keyboard.press('Escape');
-  for (const n of [7,9,12,15]) {
+  for (const n of [7,11,14]) {
     await open(page, 'scene-' + n);
     const popup = page.waitForEvent('popup');
     await page.locator('.demo-foot a').click();
@@ -168,13 +168,13 @@ test('Interne Nachweise und Annahmen führen zum hinterlegten Ziel', async ({pag
 });
 
 test('Zielbalken entsprechen den Stunden- und Prozentvergleichen', async ({page}) => {
-  for (const [scene, ratio] of [[10, 38 / 96], [13, 17 / 35]]) {
+  for (const [scene, ratio] of [[9, 38 / 96], [12, 17 / 35]]) {
     await open(page, 'scene-' + scene, 3);
     const [before, after] = await page.locator('.psg-goal .comparison > span').evaluateAll(
       bars => bars.map(bar => bar.getBoundingClientRect().width)
     );
     expect(after / before).toBeCloseTo(ratio, 3);
-    if (scene === 13) await expect(page.locator('.psg-value a')).toHaveAttribute('href', '#backup-7');
+    if (scene === 12) await expect(page.locator('.psg-value a')).toHaveAttribute('href', '#backup-7');
   }
 });
 
@@ -184,7 +184,7 @@ test('Rückwärts bleiben Endwerte stabil und vorab geöffnete Risiken folgen de
   await page.keyboard.press('ArrowLeft');
   await expect(page.locator('.scene')).toHaveAttribute('data-scene','scene-2');
   expect(await page.locator('.s02-kpi .kpi-value').allTextContents()).toEqual(['4 AT','96 h','35 %']);
-  await open(page, 'scene-21', 2);
+  await open(page, 'scene-20', 2);
   await page.locator('.s21-card').last().click();
   await expect(page.locator('.s21-card.is-open')).toHaveCount(3);
   await page.keyboard.press('ArrowLeft');
